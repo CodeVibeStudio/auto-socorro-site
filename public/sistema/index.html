@@ -5792,6 +5792,8 @@
           URL.revokeObjectURL(url);
           showToast(`📦 Backup completo salvo (backup_asl_${hoje}.json)!`);
         });
+
+        safeAddListener("btnSalvarParametros", "click", async () => {
           const payload = {
             imposto_das: Number(document.getElementById("cfg_das")?.value) || 0,
             taxa_escritorio:
