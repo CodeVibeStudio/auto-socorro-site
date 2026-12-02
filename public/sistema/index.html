@@ -1618,13 +1618,23 @@
                 e simulações do sistema.
               </p>
             </div>
-            <button
-              id="btnSalvarParametros"
-              type="button"
-              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-2"
-            >
-              <span>💾</span> Salvar Padrões
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button
+                id="btnBackupJSON"
+                type="button"
+                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-2"
+                title="Baixa um arquivo JSON com todas as tabelas e parâmetros do sistema"
+              >
+                <span>📦</span> Backup Completo (JSON)
+              </button>
+              <button
+                id="btnSalvarParametros"
+                type="button"
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-2"
+              >
+                <span>💾</span> Salvar Padrões
+              </button>
+            </div>
           </div>
           <form
             id="formParametros"
@@ -2945,10 +2955,18 @@
           const statusBadge = (t) => {
             if (period === "all")
               return `<span class="text-slate-400 font-medium">N/A (Multi-ano)</span>`;
+            const limiteTol = limite * 1.2;
             const perc = (t / limite) * 100;
-            if (perc >= 90)
-              return `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold border border-rose-300">Risco Teto (${perc.toFixed(1)}%)</span>`;
-            return `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">Seguro (${perc.toFixed(1)}%)</span>`;
+            if (t > limiteTol) {
+              return `<span title="Acima de +20% (${formatBRL(limiteTol)}) — desenquadramento retroativo a 01/01/${period}" class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold border border-rose-300">🚨 Desenq. Retroativo (${perc.toFixed(1)}%)</span>`;
+            }
+            if (t > limite) {
+              return `<span title="Entre 100% e 120% (até ${formatBRL(limiteTol)}) — desenquadramento em 01/01/${Number(period) + 1}" class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold border border-orange-300">⚠️ Faixa +20% • Ano Seg. (${perc.toFixed(1)}%)</span>`;
+            }
+            if (perc >= 80) {
+              return `<span title="Restam ${formatBRL(limite - t)} até o teto de ${formatBRL(limite)}" class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold border border-amber-300">⚠️ Atenção (${perc.toFixed(1)}%)</span>`;
+            }
+            return `<span title="Dentro do limite anual de ${formatBRL(limite)}" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">✅ Seguro (${perc.toFixed(1)}%)</span>`;
           };
 
           meiBody.innerHTML = `
@@ -4446,12 +4464,18 @@
           while (true) {
             if (loadingText)
               loadingText.textContent = `Baixando pacotes de '${tabela}'... (${todosOsDados.length} registros extraídos)`;
-            const { data, err } = await state.supabaseClient
+            const { data, error } = await state.supabaseClient
               .from(tabela)
               .select("*")
               .order(colunaOrdem, { ascending: false })
               .range(inicio, inicio + 999);
-            if (err || !data) break;
+            if (error || !data) {
+              console.error(`Erro ao carregar '${tabela}':`, error);
+              showToast(
+                `⚠️ Falha ao carregar '${tabela}': ${error?.message || "verifique a conexão"}`,
+              );
+              break;
+            }
             todosOsDados = todosOsDados.concat(data);
             if (data.length < 1000) break;
             inicio += 1000;
@@ -4961,7 +4985,16 @@
             if (state.supabaseClient && tblName) {
               const py = {};
               py[fldName] = newVal;
-              await state.supabaseClient.from(tblName).update(py).eq("id", id);
+              const { error } = await state.supabaseClient
+                .from(tblName)
+                .update(py)
+                .eq("id", id);
+              if (error) {
+                showToast(
+                  "❌ Erro ao alterar status no banco: " + error.message,
+                );
+                return;
+              }
             }
             row[fldName] = newVal;
             renderActiveTable();
@@ -5218,212 +5251,277 @@
 
         safeAddListener("formQuickAdd", "submit", async (e) => {
           e.preventDefault();
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          if (submitBtn?.disabled) return;
+
           const tab = document.getElementById("modalTargetTab").value;
           const editId = document.getElementById("edit_row_id").value;
           const dataStr = document.getElementById("f_data")?.value;
 
-          const getVal = (id) => {
-            const el = document.getElementById(id);
-            if (!el || !el.value) return 0;
-            let limpo = el.value.replace(/\./g, "").replace(",", ".");
-            return Number(limpo) || 0;
-          };
+          // Alerta de OS ou NF duplicada em novos lançamentos
+          if (!editId) {
+            const ano = String(dataStr || "").substring(0, 4);
+            const osVal = document
+              .getElementById("f_os")
+              ?.value?.trim()
+              .toLowerCase();
+            const nfVal = document
+              .getElementById("f_nf")
+              ?.value?.trim()
+              .toLowerCase();
 
-          const getDate = (id) => {
-            const v = document.getElementById(id)?.value?.trim();
-            return v ? v : null;
-          };
-
-          const val = getVal("f_valor");
-          let payload = {},
-            tbl = "",
-            calcLucro = 0,
-            memoryPayload = {};
-
-          const p = state.parametros;
-          const taxaDas = p.imposto_das / 100;
-          const taxaColab = p.imposto_colab / 100;
-          const custoKm = p.custo_km;
-
-          if (tab === "reboque") {
-            tbl = "reboque_fabio";
-            const km = getVal("f_km"),
-              ped = getVal("f_pedagio"),
-              das = +(val * taxaDas).toFixed(2),
-              desp = +(km * custoKm + ped + das).toFixed(2);
-            calcLucro = +(val - desp).toFixed(2);
-            payload = {
-              data_servico: dataStr,
-              veiculo: document.getElementById("f_tipo")?.value || "Reboque",
-              seguradora: document.getElementById("f_seg").value,
-              sinistro_os: document.getElementById("f_os").value,
-              origem_destino: document.getElementById("f_rota").value,
-              km_rodado: km,
-              pedagio: ped,
-              valor_saida: getVal("f_valor_saida"),
-              valor_estrada_chao: getVal("f_valor_chao"),
-              km_estrada_chao: getVal("f_km_chao"),
-              km_excedente: getVal("f_km_exc"),
-              valor_excedente: getVal("f_valor_exc"),
-              km_pago_cliente: getVal("f_km_pago_cliente"),
-              valor_ht_hp: getVal("f_ht_hp"),
-              patins: getVal("f_patins"),
-              valor_servico: val,
-              status_pagamento: document.getElementById("f_status").value,
-            };
-            payload.data_pagamento = getDate("f_datapg");
-            memoryPayload = {
-              ...payload,
-              outros_custos: das,
-              despesa_estimada: desp,
-              lucro_estimado: calcLucro,
-            };
-          } else if (tab === "colaboradores") {
-            tbl = "servicos_colaboradores";
-            const pagoCol = getVal("f_pago_colab"),
-              ped = getVal("f_pedagio"),
-              das = +(val * taxaColab).toFixed(2);
-            calcLucro = +(val - pagoCol - das).toFixed(2);
-            payload = {
-              data_servico: dataStr,
-              sinistro_os: document.getElementById("f_os").value,
-              colaborador: document.getElementById("f_colab").value,
-              veiculo: document.getElementById("f_tipo")?.value || "Reboque",
-              seguradora: document.getElementById("f_seg").value,
-              placa: document.getElementById("f_rota").value,
-              pedagio: ped,
-              valor_recebido: val,
-              valor_pago_colaborador: pagoCol,
-              status_acerto: document.getElementById("f_status").value,
-              data_pagamento: getDate("f_datapg"),
-              data_pix: getDate("f_data_pix"),
-            };
-            memoryPayload = { ...payload, lucro_liquido: calcLucro };
-          } else if (tab === "mateus") {
-            tbl = "servicos_mateus";
-            const km = getVal("f_km"),
-              repasse = getVal("f_pago_colab"),
-              ped = getVal("f_pedagio"),
-              das = +(val * taxaColab).toFixed(2);
-            calcLucro = +(val - repasse - das).toFixed(2);
-            payload = {
-              data_servico: dataStr,
-              sinistro_os: document.getElementById("f_os").value,
-              veiculo: document.getElementById("f_tipo")?.value || "Reboque",
-              seguradora: document.getElementById("f_seg").value,
-              placa: document.getElementById("f_rota").value,
-              km_rodado: km,
-              valor_servico: val,
-              comissao_mateus: repasse,
-              pedagio: ped,
-              valor_saida: getVal("f_valor_saida"),
-              valor_estrada_chao: getVal("f_valor_chao"),
-              km_estrada_chao: getVal("f_km_chao"),
-              km_excedente: getVal("f_km_exc"),
-              valor_excedente: getVal("f_valor_exc"),
-              km_pago_cliente: getVal("f_km_pago_cliente"),
-              valor_ht_hp: getVal("f_ht_hp"),
-              patins: getVal("f_patins"),
-              status_pagamento: document.getElementById("f_status").value,
-              data_pagamento: getDate("f_datapg"),
-              data_pix: getDate("f_data_pix"),
-            };
-            memoryPayload = {
-              ...payload,
-              combustivel_manutencao: das,
-              lucro_empresa: calcLucro,
-            };
-          } else if (tab === "creditos") {
-            tbl = "creditos_faturamento";
-            const imp = +(val * taxaDas).toFixed(2);
-            payload = {
-              data_credito: dataStr,
-              seguradora: document.getElementById("f_seg").value,
-              numero_nf: document.getElementById("f_nf").value,
-              valor_bruto: val,
-              imposto_retido: imp,
-              recibo_pedagio:
-                document.getElementById("f_recibo_pedagio")?.value || null,
-              valor_pedagio: getVal("f_valor_pedagio"),
-              pedagio_recebido:
-                document.getElementById("f_pedagio_recebido")?.value || "Não",
-              situacao: document.getElementById("f_status").value,
-              observacoes: document.getElementById("f_obs_extra")?.value,
-              data_pagamento: getDate("f_datapg"),
-              previsao_pagamento: getDate("f_previsao"),
-              data_pedagio: getDate("f_data_pedagio"),
-            };
-            memoryPayload = {
-              ...payload,
-              valor_liquido: +(val - imp).toFixed(2),
-            };
-          } else if (tab === "despesas") {
-            tbl = "despesas_gerais";
-            payload = {
-              data_despesa: dataStr,
-              categoria: document.getElementById("f_cat").value,
-              descricao: document.getElementById("f_desc").value,
-              fornecedor: document.getElementById("f_forn").value,
-              valor: val,
-              forma_pagamento: document.getElementById("f_status").value,
-              data_pagamento: getDate("f_datapg"),
-            };
-            memoryPayload = { ...payload };
-          } else if (tab === "mei_fabio" || tab === "mei_silvia") {
-            tbl =
-              tab === "mei_fabio"
-                ? "mei_fabio_faturamento"
-                : "mei_silvia_faturamento";
-            payload = {
-              data_servico: dataStr,
-              cliente_seguradora: document.getElementById("f_seg").value,
-              nota_fiscal: document.getElementById("f_nf").value,
-              servico_descricao: document.getElementById("f_desc").value,
-              categoria_reboque_taxi: document.getElementById("f_cat").value,
-              valor: val,
-              status_pagamento: document.getElementById("f_status").value,
-              data_pagamento: getDate("f_datapg"),
-            };
-            memoryPayload = { ...payload };
-          }
-
-          if (state.supabaseClient) {
-            if (editId) {
-              const { error } = await state.supabaseClient
-                .from(tbl)
-                .update(payload)
-                .eq("id", editId);
-              if (error) {
-                showToast("Erro ao editar: " + error.message);
-                return;
-              }
-              const idx = state[tab].findIndex(
-                (x) => String(x.id) === String(editId),
+            let duplicado = false;
+            if (
+              osVal &&
+              (tab === "reboque" || tab === "colaboradores" || tab === "mateus")
+            ) {
+              duplicado = (state[tab] || []).some(
+                (r) =>
+                  String(r.sinistro_os || "")
+                    .trim()
+                    .toLowerCase() === osVal,
               );
-              if (idx > -1)
-                state[tab][idx] = { ...state[tab][idx], ...memoryPayload };
-              showToast("✔ Atualizado com sucesso!");
-            } else {
-              const { data, error } = await state.supabaseClient
-                .from(tbl)
-                .insert([payload])
-                .select();
-              if (error) {
-                showToast("Erro ao gravar: " + error.message);
-                return;
-              }
-              const newR =
-                data && data.length > 0
-                  ? { ...data[0], ...memoryPayload }
-                  : { ...memoryPayload, id: Date.now() };
-              state[tab].unshift(newR);
-              showToast("✔ Novo registro salvo no banco!");
+            } else if (
+              nfVal &&
+              (tab === "creditos" ||
+                tab === "mei_fabio" ||
+                tab === "mei_silvia")
+            ) {
+              duplicado = (state[tab] || []).some((r) => {
+                const nfDb = String(r.numero_nf || r.nota_fiscal || "")
+                  .trim()
+                  .toLowerCase();
+                const dtDb = String(
+                  r.data_credito || r.data_servico || "",
+                ).substring(0, 4);
+                return nfDb === nfVal && (!ano || dtDb === ano);
+              });
+            }
+
+            if (
+              duplicado &&
+              !window.confirm(
+                "⚠️ Já existe um lançamento com este mesmo número de OS/NF.\n\nDeseja salvar mesmo assim?",
+              )
+            ) {
+              return;
             }
           }
 
-          document.getElementById("modalQuickAdd").classList.add("hidden");
-          switchTab(tab);
-          renderActiveTable();
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "⏳ Salvando...";
+          }
+
+          try {
+            const getVal = (id) => {
+              const el = document.getElementById(id);
+              if (!el || !el.value) return 0;
+              let limpo = el.value.replace(/\./g, "").replace(",", ".");
+              return Number(limpo) || 0;
+            };
+
+            const getDate = (id) => {
+              const v = document.getElementById(id)?.value?.trim();
+              return v ? v : null;
+            };
+
+            const val = getVal("f_valor");
+            let payload = {},
+              tbl = "",
+              calcLucro = 0,
+              memoryPayload = {};
+
+            const p = state.parametros;
+            const taxaDas = p.imposto_das / 100;
+            const taxaColab = p.imposto_colab / 100;
+            const custoKm = p.custo_km;
+
+            if (tab === "reboque") {
+              tbl = "reboque_fabio";
+              const km = getVal("f_km"),
+                ped = getVal("f_pedagio"),
+                das = +(val * taxaDas).toFixed(2),
+                desp = +(km * custoKm + ped + das).toFixed(2);
+              calcLucro = +(val - desp).toFixed(2);
+              payload = {
+                data_servico: dataStr,
+                veiculo: document.getElementById("f_tipo")?.value || "Reboque",
+                seguradora: document.getElementById("f_seg").value,
+                sinistro_os: document.getElementById("f_os").value,
+                origem_destino: document.getElementById("f_rota").value,
+                km_rodado: km,
+                pedagio: ped,
+                valor_saida: getVal("f_valor_saida"),
+                valor_estrada_chao: getVal("f_valor_chao"),
+                km_estrada_chao: getVal("f_km_chao"),
+                km_excedente: getVal("f_km_exc"),
+                valor_excedente: getVal("f_valor_exc"),
+                km_pago_cliente: getVal("f_km_pago_cliente"),
+                valor_ht_hp: getVal("f_ht_hp"),
+                patins: getVal("f_patins"),
+                valor_servico: val,
+                status_pagamento: document.getElementById("f_status").value,
+              };
+              payload.data_pagamento = getDate("f_datapg");
+              memoryPayload = {
+                ...payload,
+                outros_custos: das,
+                despesa_estimada: desp,
+                lucro_estimado: calcLucro,
+              };
+            } else if (tab === "colaboradores") {
+              tbl = "servicos_colaboradores";
+              const pagoCol = getVal("f_pago_colab"),
+                ped = getVal("f_pedagio"),
+                das = +(val * taxaColab).toFixed(2);
+              calcLucro = +(val - pagoCol - das).toFixed(2);
+              payload = {
+                data_servico: dataStr,
+                sinistro_os: document.getElementById("f_os").value,
+                colaborador: document.getElementById("f_colab").value,
+                veiculo: document.getElementById("f_tipo")?.value || "Reboque",
+                seguradora: document.getElementById("f_seg").value,
+                placa: document.getElementById("f_rota").value,
+                pedagio: ped,
+                valor_recebido: val,
+                valor_pago_colaborador: pagoCol,
+                status_acerto: document.getElementById("f_status").value,
+                data_pagamento: getDate("f_datapg"),
+                data_pix: getDate("f_data_pix"),
+              };
+              memoryPayload = { ...payload, lucro_liquido: calcLucro };
+            } else if (tab === "mateus") {
+              tbl = "servicos_mateus";
+              const km = getVal("f_km"),
+                repasse = getVal("f_pago_colab"),
+                ped = getVal("f_pedagio"),
+                das = +(val * taxaColab).toFixed(2);
+              calcLucro = +(val - repasse - das).toFixed(2);
+              payload = {
+                data_servico: dataStr,
+                sinistro_os: document.getElementById("f_os").value,
+                veiculo: document.getElementById("f_tipo")?.value || "Reboque",
+                seguradora: document.getElementById("f_seg").value,
+                placa: document.getElementById("f_rota").value,
+                km_rodado: km,
+                valor_servico: val,
+                comissao_mateus: repasse,
+                pedagio: ped,
+                valor_saida: getVal("f_valor_saida"),
+                valor_estrada_chao: getVal("f_valor_chao"),
+                km_estrada_chao: getVal("f_km_chao"),
+                km_excedente: getVal("f_km_exc"),
+                valor_excedente: getVal("f_valor_exc"),
+                km_pago_cliente: getVal("f_km_pago_cliente"),
+                valor_ht_hp: getVal("f_ht_hp"),
+                patins: getVal("f_patins"),
+                status_pagamento: document.getElementById("f_status").value,
+                data_pagamento: getDate("f_datapg"),
+                data_pix: getDate("f_data_pix"),
+              };
+              memoryPayload = {
+                ...payload,
+                combustivel_manutencao: das,
+                lucro_empresa: calcLucro,
+              };
+            } else if (tab === "creditos") {
+              tbl = "creditos_faturamento";
+              const imp = +(val * taxaDas).toFixed(2);
+              payload = {
+                data_credito: dataStr,
+                seguradora: document.getElementById("f_seg").value,
+                numero_nf: document.getElementById("f_nf").value,
+                valor_bruto: val,
+                imposto_retido: imp,
+                recibo_pedagio:
+                  document.getElementById("f_recibo_pedagio")?.value || null,
+                valor_pedagio: getVal("f_valor_pedagio"),
+                pedagio_recebido:
+                  document.getElementById("f_pedagio_recebido")?.value || "Não",
+                situacao: document.getElementById("f_status").value,
+                observacoes: document.getElementById("f_obs_extra")?.value,
+                data_pagamento: getDate("f_datapg"),
+                previsao_pagamento: getDate("f_previsao"),
+                data_pedagio: getDate("f_data_pedagio"),
+              };
+              memoryPayload = {
+                ...payload,
+                valor_liquido: +(val - imp).toFixed(2),
+              };
+            } else if (tab === "despesas") {
+              tbl = "despesas_gerais";
+              payload = {
+                data_despesa: dataStr,
+                categoria: document.getElementById("f_cat").value,
+                descricao: document.getElementById("f_desc").value,
+                fornecedor: document.getElementById("f_forn").value,
+                valor: val,
+                forma_pagamento: document.getElementById("f_status").value,
+                data_pagamento: getDate("f_datapg"),
+              };
+              memoryPayload = { ...payload };
+            } else if (tab === "mei_fabio" || tab === "mei_silvia") {
+              tbl =
+                tab === "mei_fabio"
+                  ? "mei_fabio_faturamento"
+                  : "mei_silvia_faturamento";
+              payload = {
+                data_servico: dataStr,
+                cliente_seguradora: document.getElementById("f_seg").value,
+                nota_fiscal: document.getElementById("f_nf").value,
+                servico_descricao: document.getElementById("f_desc").value,
+                categoria_reboque_taxi: document.getElementById("f_cat").value,
+                valor: val,
+                status_pagamento: document.getElementById("f_status").value,
+                data_pagamento: getDate("f_datapg"),
+              };
+              memoryPayload = { ...payload };
+            }
+
+            if (state.supabaseClient) {
+              if (editId) {
+                const { error } = await state.supabaseClient
+                  .from(tbl)
+                  .update(payload)
+                  .eq("id", editId);
+                if (error) {
+                  showToast("Erro ao editar: " + error.message);
+                  return;
+                }
+                const idx = state[tab].findIndex(
+                  (x) => String(x.id) === String(editId),
+                );
+                if (idx > -1)
+                  state[tab][idx] = { ...state[tab][idx], ...memoryPayload };
+                showToast("✔ Atualizado com sucesso!");
+              } else {
+                const { data, error } = await state.supabaseClient
+                  .from(tbl)
+                  .insert([payload])
+                  .select();
+                if (error) {
+                  showToast("Erro ao gravar: " + error.message);
+                  return;
+                }
+                const newR =
+                  data && data.length > 0
+                    ? { ...data[0], ...memoryPayload }
+                    : { ...memoryPayload, id: Date.now() };
+                state[tab].unshift(newR);
+                showToast("✔ Novo registro salvo no banco!");
+              }
+            }
+
+            document.getElementById("modalQuickAdd").classList.add("hidden");
+            switchTab(tab);
+            renderActiveTable();
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = "✔ Salvar Lançamento";
+            }
+          }
         });
 
         // EVENTOS ABA PARCEIROS
@@ -5653,7 +5751,47 @@
           } catch (err) {}
         });
 
-        safeAddListener("btnSalvarParametros", "click", async () => {
+        safeAddListener("btnBackupJSON", "click", () => {
+          const backup = {
+            exportado_em: new Date().toISOString(),
+            sistema: "Auto Socorro Laranjal",
+            resumo: {
+              reboque: state.reboque.length,
+              colaboradores: state.colaboradores.length,
+              mateus: state.mateus.length,
+              creditos: state.creditos.length,
+              despesas: state.despesas.length,
+              mei_fabio: state.mei_fabio.length,
+              mei_silvia: state.mei_silvia.length,
+              parceiros_contatos: state.parceiros_contatos.length,
+            },
+            parametros: state.parametros,
+            dados: {
+              reboque_fabio: state.reboque,
+              servicos_colaboradores: state.colaboradores,
+              servicos_mateus: state.mateus,
+              creditos_faturamento: state.creditos,
+              despesas_gerais: state.despesas,
+              mei_fabio_faturamento: state.mei_fabio,
+              mei_silvia_faturamento: state.mei_silvia,
+              parceiros_contatos: state.parceiros_contatos,
+            },
+          };
+
+          const blob = new Blob([JSON.stringify(backup, null, 2)], {
+            type: "application/json;charset=utf-8",
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          const hoje = new Date().toISOString().slice(0, 10);
+          link.href = url;
+          link.download = `backup_asl_${hoje}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast(`📦 Backup completo salvo (backup_asl_${hoje}.json)!`);
+        });
           const payload = {
             imposto_das: Number(document.getElementById("cfg_das")?.value) || 0,
             taxa_escritorio:
