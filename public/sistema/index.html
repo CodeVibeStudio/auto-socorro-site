@@ -1837,53 +1837,17 @@
       <div
         class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col"
       >
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div
+          class="flex items-center justify-between border-b border-slate-200 pb-3"
+        >
           <div>
-            <span class="text-xs font-bold uppercase text-emerald-600">Inserção Manual</span>
-            <h3 id="modalAddTitle" class="text-base font-bold text-slate-900">Novo Lançamento</h3>
+            <span class="text-xs font-bold uppercase text-emerald-600"
+              >Inserção Manual</span
+            >
+            <h3 id="modalAddTitle" class="text-base font-bold text-slate-900">
+              Novo Lançamento
+            </h3>
           </div>
-          <button id="btnCloseQuickAdd" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
-        </div>
-        
-        <div class="space-y-3 mt-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Aba de Destino</label>
-            <select id="modalTargetTab" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-slate-50 font-semibold">
-              <option value="reboque">1. Reboque Fábio</option>
-              <option value="colaboradores">2. Colaboradores</option>
-              <option value="mateus">3. Matheus</option>
-              <option value="creditos">4. Créditos e NFs</option>
-              <option value="despesas">5. Despesas Gerais</option>
-              <option value="mei_fabio">6. Faturamento MEI Fábio</option>
-              <option value="mei_silvia">7. Faturamento MEI Silvia</option>
-            </select>
-          </div>
-          
-          <form id="formQuickAdd" class="space-y-3">
-            <input type="hidden" id="edit_row_id" value="" />
-            
-            <!-- AQUI ESTÁ O SEGREDO DO SCROLL: Limita a altura dos campos e cria a barra de rolagem! -->
-            <div id="dynamicFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto max-h-[55vh] custom-scroll pr-2 py-2"></div>
-            
-            <div class="bg-slate-900 text-white p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Cálculo Automático</span>
-                <span id="liveFormulaExplain" class="text-xs text-slate-300">Resumo da Fórmula</span>
-              </div>
-              <div class="text-right">
-                <span class="text-[11px] text-amber-400 block font-semibold">Resultado Calculado</span>
-                <span id="liveFormulaResult" class="text-base font-extrabold text-emerald-400">R$ 0,00</span>
-              </div>
-            </div>
-            
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 mt-2">
-              <button id="btnCancelQuickAdd" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
-              <button type="submit" class="px-5 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">✔ Salvar Lançamento</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
           <button
             id="btnCloseQuickAdd"
             type="button"
@@ -1892,7 +1856,8 @@
             ✕
           </button>
         </div>
-        <div class="space-y-3">
+
+        <div class="space-y-3 mt-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1"
               >Aba de Destino</label
@@ -1910,12 +1875,16 @@
               <option value="mei_silvia">7. Faturamento MEI Silvia</option>
             </select>
           </div>
+
           <form id="formQuickAdd" class="space-y-3">
             <input type="hidden" id="edit_row_id" value="" />
+
+            <!-- AQUI ESTÁ O SEGREDO DO SCROLL: Limita a altura dos campos e cria a barra de rolagem! -->
             <div
               id="dynamicFormFields"
-              class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scroll pr-2 py-2"
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto max-h-[55vh] custom-scroll pr-2 py-2"
             ></div>
+
             <div
               class="bg-slate-900 text-white p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2"
             >
@@ -1923,31 +1892,36 @@
                 <span
                   class="text-[11px] uppercase tracking-wider text-slate-400 block"
                   >Cálculo Automático</span
-                ><span id="liveFormulaExplain" class="text-xs text-slate-300"
+                >
+                <span id="liveFormulaExplain" class="text-xs text-slate-300"
                   >Resumo da Fórmula</span
                 >
               </div>
               <div class="text-right">
                 <span class="text-[11px] text-amber-400 block font-semibold"
                   >Resultado Calculado</span
-                ><span
+                >
+                <span
                   id="liveFormulaResult"
                   class="text-base font-extrabold text-emerald-400"
                   >R$ 0,00</span
                 >
               </div>
             </div>
-            <div class="flex items-center justify-end gap-2 pt-2">
+
+            <div
+              class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 mt-2"
+            >
               <button
                 id="btnCancelQuickAdd"
                 type="button"
-                class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                class="px-5 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow"
+                class="px-5 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition"
               >
                 ✔ Salvar Lançamento
               </button>
@@ -2821,12 +2795,18 @@
         });
 
         // Limpa todos os filtros da tabela ao trocar de aba para evitar a sensação de "travado"
-        if (document.getElementById("searchInput")) document.getElementById("searchInput").value = "";
-        if (document.getElementById("statusFilter")) document.getElementById("statusFilter").value = "all";
-        if (document.getElementById("seguradoraFilter")) document.getElementById("seguradoraFilter").value = "all";
-        if (document.getElementById("baixaFilter")) document.getElementById("baixaFilter").value = "all";
-        if (document.getElementById("dateStartFilter")) document.getElementById("dateStartFilter").value = "";
-        if (document.getElementById("dateEndFilter")) document.getElementById("dateEndFilter").value = "";
+        if (document.getElementById("searchInput"))
+          document.getElementById("searchInput").value = "";
+        if (document.getElementById("statusFilter"))
+          document.getElementById("statusFilter").value = "all";
+        if (document.getElementById("seguradoraFilter"))
+          document.getElementById("seguradoraFilter").value = "all";
+        if (document.getElementById("baixaFilter"))
+          document.getElementById("baixaFilter").value = "all";
+        if (document.getElementById("dateStartFilter"))
+          document.getElementById("dateStartFilter").value = "";
+        if (document.getElementById("dateEndFilter"))
+          document.getElementById("dateEndFilter").value = "";
 
         if (tabName === "dashboard") {
           document.getElementById("view-dashboard")?.classList.remove("hidden");
@@ -3180,31 +3160,63 @@
       // RENDERIZAR TABELAS OPERACIONAIS
       function renderActiveTable() {
         const tab = state.activeTab;
-        const q = document.getElementById("searchInput")?.value.toLowerCase().trim() || "";
-        const stFilter = document.getElementById("statusFilter")?.value || "all";
-        const segFilter = document.getElementById("seguradoraFilter")?.value || "all";
+        const q =
+          document.getElementById("searchInput")?.value.toLowerCase().trim() ||
+          "";
+        const stFilter =
+          document.getElementById("statusFilter")?.value || "all";
+        const segFilter =
+          document.getElementById("seguradoraFilter")?.value || "all";
         const dtStart = document.getElementById("dateStartFilter")?.value || "";
         const dtEnd = document.getElementById("dateEndFilter")?.value || "";
 
         const meta = {
-          reboque: { title: "Aba 1: Reboque Fábio", desc: "Clique no status para alterar. Use o botão Editar para ajustar KMs e Valores." },
-          colaboradores: { title: "Aba 2: Colaboradores", desc: "Clique no status para alterar. Use o botão Editar para corrigir parceiros." },
-          mateus: { title: "Aba 3: Parceiro Matheus", desc: "Controle de repasses do Matheus." },
-          creditos: { title: "Aba 4: Créditos e Notas Fiscais", desc: "Clique direto na Situação para mudar o Status." },
-          despesas: { title: "Aba 5: Despesas Operacionais", desc: "Clique no status para marcar conta como Paga ou A Pagar." },
-          mei_fabio: { title: "Aba 6: Faturamento MEI Fábio", desc: "Lançamentos e NFs computados diretamente para a Declaração Anual." },
-          mei_silvia: { title: "Aba 7: Faturamento MEI Silvia", desc: "Lançamentos e NFs computados diretamente para a Declaração Anual." },
+          reboque: {
+            title: "Aba 1: Reboque Fábio",
+            desc: "Clique no status para alterar. Use o botão Editar para ajustar KMs e Valores.",
+          },
+          colaboradores: {
+            title: "Aba 2: Colaboradores",
+            desc: "Clique no status para alterar. Use o botão Editar para corrigir parceiros.",
+          },
+          mateus: {
+            title: "Aba 3: Parceiro Matheus",
+            desc: "Controle de repasses do Matheus.",
+          },
+          creditos: {
+            title: "Aba 4: Créditos e Notas Fiscais",
+            desc: "Clique direto na Situação para mudar o Status.",
+          },
+          despesas: {
+            title: "Aba 5: Despesas Operacionais",
+            desc: "Clique no status para marcar conta como Paga ou A Pagar.",
+          },
+          mei_fabio: {
+            title: "Aba 6: Faturamento MEI Fábio",
+            desc: "Lançamentos e NFs computados diretamente para a Declaração Anual.",
+          },
+          mei_silvia: {
+            title: "Aba 7: Faturamento MEI Silvia",
+            desc: "Lançamentos e NFs computados diretamente para a Declaração Anual.",
+          },
         }[tab];
 
         if (!meta) return;
-        if (document.getElementById("tableTitle")) document.getElementById("tableTitle").textContent = meta.title;
-        if (document.getElementById("tableSubtitleBadge")) document.getElementById("tableSubtitleBadge").classList.add("hidden");
-        if (document.getElementById("tableDescription")) document.getElementById("tableDescription").textContent = meta.desc;
+        if (document.getElementById("tableTitle"))
+          document.getElementById("tableTitle").textContent = meta.title;
+        if (document.getElementById("tableSubtitleBadge"))
+          document.getElementById("tableSubtitleBadge").classList.add("hidden");
+        if (document.getElementById("tableDescription"))
+          document.getElementById("tableDescription").textContent = meta.desc;
 
         // Oculta o filtro de Baixa/PIX em abas onde ele não faz sentido (como Reboque, Despesas e MEIs)
         const baixaFilterEl = document.getElementById("baixaFilter");
         if (baixaFilterEl) {
-          if (tab === "colaboradores" || tab === "mateus" || tab === "creditos") {
+          if (
+            tab === "colaboradores" ||
+            tab === "mateus" ||
+            tab === "creditos"
+          ) {
             baixaFilterEl.classList.remove("hidden");
           } else {
             baixaFilterEl.classList.add("hidden");
@@ -3224,46 +3236,84 @@
 
         // FILTRO E ORDENAÇÃO DAS LINHAS
         let rows = (state[tab] || []).filter((item) => {
-          const bxFilter = document.getElementById("baixaFilter")?.value || "all";
-          
+          const bxFilter =
+            document.getElementById("baixaFilter")?.value || "all";
+
           if (bxFilter !== "all") {
             let dataCheck = item.data_pagamento;
-            if (tab === "colaboradores" || tab === "mateus") dataCheck = item.data_pix;
-            
-            const temData = !!dataCheck && dataCheck.trim() !== "" && dataCheck !== "-";
+            if (tab === "colaboradores" || tab === "mateus")
+              dataCheck = item.data_pix;
+
+            const temData =
+              !!dataCheck && dataCheck.trim() !== "" && dataCheck !== "-";
             if (bxFilter === "com_data" && !temData) return false;
             if (bxFilter === "sem_data" && temData) return false;
           }
-          
+
           const textBlob = JSON.stringify(item).toLowerCase();
           if (q && !textBlob.includes(q)) return false;
-          let dateField = item.data_servico || item.data_credito || item.data_despesa;
+          let dateField =
+            item.data_servico || item.data_credito || item.data_despesa;
           if (dtStart && dateField < dtStart) return false;
           if (dtEnd && dateField > dtEnd) return false;
           if (segFilter !== "all") {
-            const segDb = String(item.seguradora || item.fornecedor || item.descricao || "").toLowerCase();
+            const segDb = String(
+              item.seguradora || item.fornecedor || item.descricao || "",
+            ).toLowerCase();
             const filterTerm = segFilter.toLowerCase();
-            if (filterTerm === "allianz" && !segDb.includes("awp") && !segDb.includes("allianz")) return false;
-            else if (filterTerm === "europ" && !segDb.includes("europ") && !segDb.includes("fácil assist")) return false;
-            else if (filterTerm !== "allianz" && filterTerm !== "europ" && !segDb.includes(filterTerm)) return false;
+            if (
+              filterTerm === "allianz" &&
+              !segDb.includes("awp") &&
+              !segDb.includes("allianz")
+            )
+              return false;
+            else if (
+              filterTerm === "europ" &&
+              !segDb.includes("europ") &&
+              !segDb.includes("fácil assist")
+            )
+              return false;
+            else if (
+              filterTerm !== "allianz" &&
+              filterTerm !== "europ" &&
+              !segDb.includes(filterTerm)
+            )
+              return false;
           }
           if (stFilter !== "all") {
             let rawStatus = "";
-            if (tab === "reboque" || tab === "mateus" || tab === "mei_fabio" || tab === "mei_silvia") rawStatus = item.status_pagamento || "Pendente";
-            else if (tab === "colaboradores") rawStatus = item.status_acerto || "Pendente";
-            else if (tab === "creditos") rawStatus = item.situacao || "A Receber";
-            else if (tab === "despesas") rawStatus = item.forma_pagamento || "A Pagar";
-            
+            if (
+              tab === "reboque" ||
+              tab === "mateus" ||
+              tab === "mei_fabio" ||
+              tab === "mei_silvia"
+            )
+              rawStatus = item.status_pagamento || "Pendente";
+            else if (tab === "colaboradores")
+              rawStatus = item.status_acerto || "Pendente";
+            else if (tab === "creditos")
+              rawStatus = item.situacao || "A Receber";
+            else if (tab === "despesas")
+              rawStatus = item.forma_pagamento || "A Pagar";
+
             let sitStr = rawStatus.toLowerCase().trim();
             let filtro = stFilter.toLowerCase().trim();
-            
+
             if (tab === "creditos" && !item.situacao && item.observacoes) {
-              if (item.observacoes.toLowerCase().includes("situação: pago")) sitStr = "pago";
-              if (item.observacoes.toLowerCase().includes("situação: cancelada")) sitStr = "cancelada";
+              if (item.observacoes.toLowerCase().includes("situação: pago"))
+                sitStr = "pago";
+              if (
+                item.observacoes.toLowerCase().includes("situação: cancelada")
+              )
+                sitStr = "cancelada";
             }
             if (filtro === "pago" && sitStr !== "pago") return false;
             if (filtro === "cancelada" && sitStr !== "cancelada") return false;
-            if (filtro === "pendente" && (sitStr === "pago" || sitStr === "cancelada")) return false;
+            if (
+              filtro === "pendente" &&
+              (sitStr === "pago" || sitStr === "cancelada")
+            )
+              return false;
           }
           return true;
         });
@@ -3275,18 +3325,26 @@
             const dataB = b.data_credito || "";
             if (dataA > dataB) return -1;
             if (dataA < dataB) return 1;
-            const nfA = parseInt(String(a.numero_nf).split('/')[0].replace(/\D/g, '')) || 0;
-            const nfB = parseInt(String(b.numero_nf).split('/')[0].replace(/\D/g, '')) || 0;
+            const nfA =
+              parseInt(String(a.numero_nf).split("/")[0].replace(/\D/g, "")) ||
+              0;
+            const nfB =
+              parseInt(String(b.numero_nf).split("/")[0].replace(/\D/g, "")) ||
+              0;
             return nfB - nfA;
           });
         }
 
-        let sumBruto = 0, sumLucro = 0;
+        let sumBruto = 0,
+          sumLucro = 0;
 
         // Classes super compactas e rigorosas para caber no ecrã de portáteis
-        const cTH = "py-2 px-1 text-center text-[10px] tracking-tight uppercase border-b border-slate-300";
-        const cTD = "py-1.5 px-1 whitespace-nowrap text-center text-[11px] border-b border-slate-100";
-        const cTD_Text = "py-1.5 px-1 whitespace-nowrap text-left truncate text-[11px] border-b border-slate-100";
+        const cTH =
+          "py-2 px-1 text-center text-[10px] tracking-tight uppercase border-b border-slate-300";
+        const cTD =
+          "py-1.5 px-1 whitespace-nowrap text-center text-[11px] border-b border-slate-100";
+        const cTD_Text =
+          "py-1.5 px-1 whitespace-nowrap text-left truncate text-[11px] border-b border-slate-100";
 
         if (tab === "reboque") {
           head.innerHTML = `<tr><th class="${cTH}">Data</th><th class="${cTH}">OS</th><th class="${cTH}">Mod.</th><th class="${cTH} text-left">Seguradora</th><th class="${cTH} text-left">Rota</th><th class="${cTH} text-emerald-700">$ Saída</th><th class="${cTH} text-blue-700">KM</th><th class="${cTH}">V.Chão</th><th class="${cTH}">KM Chão</th><th class="${cTH}">KM Exc</th><th class="${cTH}">V.Exc</th><th class="${cTH}">KM Cli</th><th class="${cTH}">HT/HP</th><th class="${cTH}">Patins</th><th class="${cTH} text-rose-700">Pedágio</th><th class="${cTH}">Valor Total</th><th class="${cTH} bg-emerald-950/60 text-white">Lucro</th><th class="${cTH}">St</th><th class="${cTH}">Ações</th></tr>`;
@@ -3300,26 +3358,60 @@
 
               let sit = r.status_pagamento || "Pendente";
               if (sit.toLowerCase() === "a receber") sit = "Pendente";
-              const bCls = sit === "Pago" ? "bg-emerald-100 text-emerald-800" : sit.toLowerCase() === "cancelada" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
-              
-              const modFull = r.veiculo || 'Reboque';
-              const modBadge = `<span title="${modFull}" class="text-[9px] font-bold px-1 py-0.5 rounded ${modFull === 'Táxi' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">${modFull.substring(0,3)}</span>`;
+              const bCls =
+                sit === "Pago"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : sit.toLowerCase() === "cancelada"
+                    ? "bg-rose-100 text-rose-800"
+                    : "bg-amber-100 text-amber-800";
 
-              const vSaida = Number(r.valor_saida) > 0 ? formatBRL(r.valor_saida) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKM = Number(r.km_rodado) > 0 ? Number(r.km_rodado) : '<span class="text-slate-400 font-medium">-</span>';
-              const vVChao = Number(r.valor_estrada_chao) > 0 ? formatBRL(r.valor_estrada_chao) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKMChao = Number(r.km_estrada_chao) > 0 ? Number(r.km_estrada_chao) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKMExc = Number(r.km_excedente) > 0 ? Number(r.km_excedente) : '<span class="text-slate-400 font-medium">-</span>';
-              const vVExc = Number(r.valor_excedente) > 0 ? formatBRL(r.valor_excedente) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKMCli = Number(r.km_pago_cliente) > 0 ? Number(r.km_pago_cliente) : '<span class="text-slate-400 font-medium">-</span>';
-              const vHTHP = Number(r.valor_ht_hp) > 0 ? formatBRL(r.valor_ht_hp) : '<span class="text-slate-400 font-medium">-</span>';
-              const vPatins = Number(r.patins) > 0 ? formatBRL(r.patins) : '<span class="text-slate-400 font-medium">-</span>';
-              const vPedagio = Number(r.pedagio) > 0 ? formatBRL(r.pedagio) : '<span class="text-slate-400 font-medium">-</span>';
+              const modFull = r.veiculo || "Reboque";
+              const modBadge = `<span title="${modFull}" class="text-[9px] font-bold px-1 py-0.5 rounded ${modFull === "Táxi" ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-slate-100 text-slate-600 border border-slate-200"}">${modFull.substring(0, 3)}</span>`;
 
-              return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD}">${formatBRDate(r.data_servico)}</td><td class="${cTD} font-mono text-slate-600">${r.sinistro_os || "-"}</td><td class="${cTD}">${modBadge}</td><td class="${cTD_Text} font-semibold max-w-[80px]" title="${r.seguradora}">${r.seguradora}</td><td class="${cTD_Text} text-slate-600 max-w-[100px]" title="${r.origem_destino || "-"}">${r.origem_destino || "-"}</td><td class="${cTD} font-bold text-emerald-700 bg-emerald-50/40">${vSaida}</td><td class="${cTD} font-bold text-blue-700">${vKM}</td><td class="${cTD}">${vVChao}</td><td class="${cTD} font-mono">${vKMChao}</td><td class="${cTD} font-mono">${vKMExc}</td><td class="${cTD}">${vVExc}</td><td class="${cTD} font-mono">${vKMCli}</td><td class="${cTD}">${vHTHP}</td><td class="${cTD}">${vPatins}</td><td class="${cTD} font-semibold text-rose-700">${vPedagio}</td><td class="${cTD} font-bold">${formatBRL(valBruto)}</td><td class="${cTD} font-extrabold text-emerald-700 bg-emerald-50/50">${formatBRL(valLucro)}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1 py-0.5 rounded text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit.substring(0,4)}</span></td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1 py-0.5 rounded" title="Editar">✏️</button><button data-delete-id="${r.id}" class="btn-delete-op text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1 py-0.5 rounded shadow-sm" title="Excluir">🗑️</button></div></td></tr>`;
+              const vSaida =
+                Number(r.valor_saida) > 0
+                  ? formatBRL(r.valor_saida)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKM =
+                Number(r.km_rodado) > 0
+                  ? Number(r.km_rodado)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vVChao =
+                Number(r.valor_estrada_chao) > 0
+                  ? formatBRL(r.valor_estrada_chao)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKMChao =
+                Number(r.km_estrada_chao) > 0
+                  ? Number(r.km_estrada_chao)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKMExc =
+                Number(r.km_excedente) > 0
+                  ? Number(r.km_excedente)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vVExc =
+                Number(r.valor_excedente) > 0
+                  ? formatBRL(r.valor_excedente)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKMCli =
+                Number(r.km_pago_cliente) > 0
+                  ? Number(r.km_pago_cliente)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vHTHP =
+                Number(r.valor_ht_hp) > 0
+                  ? formatBRL(r.valor_ht_hp)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vPatins =
+                Number(r.patins) > 0
+                  ? formatBRL(r.patins)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vPedagio =
+                Number(r.pedagio) > 0
+                  ? formatBRL(r.pedagio)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+
+              return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD}">${formatBRDate(r.data_servico)}</td><td class="${cTD} font-mono text-slate-600">${r.sinistro_os || "-"}</td><td class="${cTD}">${modBadge}</td><td class="${cTD_Text} font-semibold max-w-[80px]" title="${r.seguradora}">${r.seguradora}</td><td class="${cTD_Text} text-slate-600 max-w-[100px]" title="${r.origem_destino || "-"}">${r.origem_destino || "-"}</td><td class="${cTD} font-bold text-emerald-700 bg-emerald-50/40">${vSaida}</td><td class="${cTD} font-bold text-blue-700">${vKM}</td><td class="${cTD}">${vVChao}</td><td class="${cTD} font-mono">${vKMChao}</td><td class="${cTD} font-mono">${vKMExc}</td><td class="${cTD}">${vVExc}</td><td class="${cTD} font-mono">${vKMCli}</td><td class="${cTD}">${vHTHP}</td><td class="${cTD}">${vPatins}</td><td class="${cTD} font-semibold text-rose-700">${vPedagio}</td><td class="${cTD} font-bold">${formatBRL(valBruto)}</td><td class="${cTD} font-extrabold text-emerald-700 bg-emerald-50/50">${formatBRL(valLucro)}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1 py-0.5 rounded text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit.substring(0, 4)}</span></td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1 py-0.5 rounded" title="Editar">✏️</button><button data-delete-id="${r.id}" class="btn-delete-op text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1 py-0.5 rounded shadow-sm" title="Excluir">🗑️</button></div></td></tr>`;
             })
             .join("");
-            
         } else if (tab === "colaboradores") {
           head.innerHTML = `<tr><th class="${cTH}">Data</th><th class="${cTH}">OS</th><th class="${cTH} text-left">Colaborador</th><th class="${cTH}">Mod.</th><th class="${cTH} text-left">Seguradora</th><th class="${cTH} text-left">Rota</th><th class="${cTH} text-rose-700">Pedágio</th><th class="${cTH}">Cobrado</th><th class="${cTH} text-rose-700">Repasse</th><th class="${cTH} bg-emerald-950/60 text-white">Lucro</th><th class="${cTH}">Margem</th><th class="${cTH}">St</th><th class="${cTH}">Dt. Pgto</th><th class="${cTH} text-blue-700">Dt. Pix</th><th class="${cTH}">Ações</th></tr>`;
           body.innerHTML = rows
@@ -3330,28 +3422,47 @@
               sumLucro += valLucro;
               const rowBg = index % 2 === 0 ? "bg-white" : "bg-slate-100";
 
-              const perc = valBruto > 0 ? ((valLucro / valBruto) * 100).toFixed(1) : 0;
-              const pCor = perc >= 30 ? "bg-emerald-100 text-emerald-800 border-emerald-300" : perc >= 15 ? "bg-blue-100 text-blue-800 border-blue-300" : "bg-rose-100 text-rose-800 border-rose-300";
+              const perc =
+                valBruto > 0 ? ((valLucro / valBruto) * 100).toFixed(1) : 0;
+              const pCor =
+                perc >= 30
+                  ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                  : perc >= 15
+                    ? "bg-blue-100 text-blue-800 border-blue-300"
+                    : "bg-rose-100 text-rose-800 border-rose-300";
               const margemBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-bold border ${pCor}">${perc}%</span>`;
 
               let sit = r.status_acerto || "Pendente";
               if (sit.toLowerCase() === "a receber") sit = "Pendente";
-              const bCls = sit === "Pago" ? "bg-emerald-100 text-emerald-800" : sit.toLowerCase() === "cancelada" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
-              
+              const bCls =
+                sit === "Pago"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : sit.toLowerCase() === "cancelada"
+                    ? "bg-rose-100 text-rose-800"
+                    : "bg-amber-100 text-amber-800";
+
               const dataPg = r.data_pagamento || "-";
               const dataPix = r.data_pix || "-";
-              
-              const modFull = r.veiculo || 'Reboque';
-              const modBadge = `<span title="${modFull}" class="text-[9px] font-bold px-1 py-0.5 rounded ${modFull === 'Táxi' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">${modFull.substring(0,3)}</span>`;
-              
-              const vPedagio = Number(r.pedagio) > 0 ? formatBRL(r.pedagio) : '<span class="text-slate-400 font-medium">-</span>';
-              const vBruto = valBruto > 0 ? formatBRL(valBruto) : '<span class="text-slate-400 font-medium">-</span>';
-              const vRepasse = Number(r.valor_pago_colaborador) > 0 ? formatBRL(r.valor_pago_colaborador) : '<span class="text-slate-400 font-medium">-</span>';
 
-              return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD}">${formatBRDate(r.data_servico)}</td><td class="${cTD} font-mono text-slate-600">${r.sinistro_os || "-"}</td><td class="${cTD_Text} font-bold max-w-[80px]" title="${r.colaborador}">${r.colaborador}</td><td class="${cTD}">${modBadge}</td><td class="${cTD_Text} font-semibold max-w-[80px]" title="${r.seguradora}">${r.seguradora}</td><td class="${cTD_Text} text-slate-600 max-w-[100px]" title="${r.placa || "-"}">${r.placa || "-"}</td><td class="${cTD} text-rose-700">${vPedagio}</td><td class="${cTD} font-bold">${vBruto}</td><td class="${cTD} text-rose-700">${vRepasse}</td><td class="${cTD} font-extrabold text-emerald-700 bg-emerald-50/50">${formatBRL(valLucro)}</td><td class="${cTD}">${margemBadge}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1 py-0.5 rounded text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit.substring(0,4)}</span></td><td class="${cTD} text-slate-500">${formatBRDate(dataPg)}</td><td class="${cTD} text-blue-600 font-bold">${formatBRDate(dataPix)}</td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1 py-0.5 rounded">✏️</button><button data-delete-id="${r.id}" class="btn-delete-op text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1 py-0.5 rounded shadow-sm">🗑️</button></div></td></tr>`;
+              const modFull = r.veiculo || "Reboque";
+              const modBadge = `<span title="${modFull}" class="text-[9px] font-bold px-1 py-0.5 rounded ${modFull === "Táxi" ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-slate-100 text-slate-600 border border-slate-200"}">${modFull.substring(0, 3)}</span>`;
+
+              const vPedagio =
+                Number(r.pedagio) > 0
+                  ? formatBRL(r.pedagio)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vBruto =
+                valBruto > 0
+                  ? formatBRL(valBruto)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vRepasse =
+                Number(r.valor_pago_colaborador) > 0
+                  ? formatBRL(r.valor_pago_colaborador)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+
+              return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD}">${formatBRDate(r.data_servico)}</td><td class="${cTD} font-mono text-slate-600">${r.sinistro_os || "-"}</td><td class="${cTD_Text} font-bold max-w-[80px]" title="${r.colaborador}">${r.colaborador}</td><td class="${cTD}">${modBadge}</td><td class="${cTD_Text} font-semibold max-w-[80px]" title="${r.seguradora}">${r.seguradora}</td><td class="${cTD_Text} text-slate-600 max-w-[100px]" title="${r.placa || "-"}">${r.placa || "-"}</td><td class="${cTD} text-rose-700">${vPedagio}</td><td class="${cTD} font-bold">${vBruto}</td><td class="${cTD} text-rose-700">${vRepasse}</td><td class="${cTD} font-extrabold text-emerald-700 bg-emerald-50/50">${formatBRL(valLucro)}</td><td class="${cTD}">${margemBadge}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1 py-0.5 rounded text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit.substring(0, 4)}</span></td><td class="${cTD} text-slate-500">${formatBRDate(dataPg)}</td><td class="${cTD} text-blue-600 font-bold">${formatBRDate(dataPix)}</td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1 py-0.5 rounded">✏️</button><button data-delete-id="${r.id}" class="btn-delete-op text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1 py-0.5 rounded shadow-sm">🗑️</button></div></td></tr>`;
             })
             .join("");
-            
         } else if (tab === "mateus") {
           head.innerHTML = `<tr><th class="${cTH}">Data</th><th class="${cTH}">OS</th><th class="${cTH}">Mod.</th><th class="${cTH} text-left">Seguradora</th><th class="${cTH} text-left">Rota</th><th class="${cTH} text-emerald-700">$ Saída</th><th class="${cTH} text-blue-700">KM</th><th class="${cTH}">V.Chão</th><th class="${cTH}">KM Chão</th><th class="${cTH}">KM Exc</th><th class="${cTH}">V.Exc</th><th class="${cTH}">KM Cli</th><th class="${cTH}">HT/HP</th><th class="${cTH}">Patins</th><th class="${cTH} text-rose-700">Pedágio</th><th class="${cTH}">Cobrado</th><th class="${cTH} text-rose-700">Repasse</th><th class="${cTH} bg-emerald-950/60 text-white">Lucro</th><th class="${cTH}">St</th><th class="${cTH}">Dt. Pgto</th><th class="${cTH} text-blue-700">Dt. Pix</th><th class="${cTH}">Ações</th></tr>`;
           body.innerHTML = rows
@@ -3364,29 +3475,70 @@
 
               let sit = r.status_pagamento || "Pendente";
               if (sit.toLowerCase() === "a receber") sit = "Pendente";
-              const bCls = sit === "Pago" ? "bg-emerald-100 text-emerald-800" : sit.toLowerCase() === "cancelada" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
-              
-              const modFull = r.veiculo || 'Reboque';
-              const modBadge = `<span title="${modFull}" class="text-[9px] font-bold px-1 py-0.5 rounded ${modFull === 'Táxi' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">${modFull.substring(0,3)}</span>`;
+              const bCls =
+                sit === "Pago"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : sit.toLowerCase() === "cancelada"
+                    ? "bg-rose-100 text-rose-800"
+                    : "bg-amber-100 text-amber-800";
 
-              const vSaida = Number(r.valor_saida) > 0 ? formatBRL(r.valor_saida) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKM = Number(r.km_rodado) > 0 ? Number(r.km_rodado) : '<span class="text-slate-400 font-medium">-</span>';
-              const vVChao = Number(r.valor_estrada_chao) > 0 ? formatBRL(r.valor_estrada_chao) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKMChao = Number(r.km_estrada_chao) > 0 ? Number(r.km_estrada_chao) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKMExc = Number(r.km_excedente) > 0 ? Number(r.km_excedente) : '<span class="text-slate-400 font-medium">-</span>';
-              const vVExc = Number(r.valor_excedente) > 0 ? formatBRL(r.valor_excedente) : '<span class="text-slate-400 font-medium">-</span>';
-              const vKMCli = Number(r.km_pago_cliente) > 0 ? Number(r.km_pago_cliente) : '<span class="text-slate-400 font-medium">-</span>';
-              const vHTHP = Number(r.valor_ht_hp) > 0 ? formatBRL(r.valor_ht_hp) : '<span class="text-slate-400 font-medium">-</span>';
-              const vPatins = Number(r.patins) > 0 ? formatBRL(r.patins) : '<span class="text-slate-400 font-medium">-</span>';
-              const vPedagio = Number(r.pedagio) > 0 ? formatBRL(r.pedagio) : '<span class="text-slate-400 font-medium">-</span>';
-              
-              const vBruto = valBruto > 0 ? formatBRL(valBruto) : '<span class="text-slate-400 font-medium">-</span>';
-              const vRepasse = Number(r.comissao_mateus) > 0 ? formatBRL(r.comissao_mateus) : '<span class="text-slate-400 font-medium">-</span>';
+              const modFull = r.veiculo || "Reboque";
+              const modBadge = `<span title="${modFull}" class="text-[9px] font-bold px-1 py-0.5 rounded ${modFull === "Táxi" ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-slate-100 text-slate-600 border border-slate-200"}">${modFull.substring(0, 3)}</span>`;
+
+              const vSaida =
+                Number(r.valor_saida) > 0
+                  ? formatBRL(r.valor_saida)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKM =
+                Number(r.km_rodado) > 0
+                  ? Number(r.km_rodado)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vVChao =
+                Number(r.valor_estrada_chao) > 0
+                  ? formatBRL(r.valor_estrada_chao)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKMChao =
+                Number(r.km_estrada_chao) > 0
+                  ? Number(r.km_estrada_chao)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKMExc =
+                Number(r.km_excedente) > 0
+                  ? Number(r.km_excedente)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vVExc =
+                Number(r.valor_excedente) > 0
+                  ? formatBRL(r.valor_excedente)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vKMCli =
+                Number(r.km_pago_cliente) > 0
+                  ? Number(r.km_pago_cliente)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vHTHP =
+                Number(r.valor_ht_hp) > 0
+                  ? formatBRL(r.valor_ht_hp)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vPatins =
+                Number(r.patins) > 0
+                  ? formatBRL(r.patins)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vPedagio =
+                Number(r.pedagio) > 0
+                  ? formatBRL(r.pedagio)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+
+              const vBruto =
+                valBruto > 0
+                  ? formatBRL(valBruto)
+                  : '<span class="text-slate-400 font-medium">-</span>';
+              const vRepasse =
+                Number(r.comissao_mateus) > 0
+                  ? formatBRL(r.comissao_mateus)
+                  : '<span class="text-slate-400 font-medium">-</span>';
 
               const dataPg = r.data_pagamento || "-";
               const dataPix = r.data_pix || "-";
 
-              return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD} text-center">${formatBRDate(r.data_servico)}</td><td class="${cTD} font-mono text-center">${r.sinistro_os || ""}</td><td class="${cTD} text-center">${modBadge}</td><td class="${cTD_Text} font-semibold max-w-[80px]" title="${r.seguradora || ""}">${r.seguradora || ""}</td><td class="${cTD_Text} text-slate-600 max-w-[90px]" title="${r.placa || "-"}">${r.placa || "-"}</td><td class="${cTD} text-right font-bold text-emerald-700 bg-emerald-50/40">${vSaida}</td><td class="${cTD} font-bold text-blue-700">${vKM}</td><td class="${cTD}">${vVChao}</td><td class="${cTD} font-mono">${vKMChao}</td><td class="${cTD} font-mono">${vKMExc}</td><td class="${cTD}">${vVExc}</td><td class="${cTD} font-mono">${vKMCli}</td><td class="${cTD}">${vHTHP}</td><td class="${cTD}">${vPatins}</td><td class="${cTD} font-semibold text-rose-700">${vPedagio}</td><td class="${cTD} font-bold">${vBruto}</td><td class="${cTD} font-bold text-rose-700">${vRepasse}</td><td class="${cTD} font-extrabold text-emerald-700 bg-emerald-50/50">${formatBRL(valLucro)}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1 py-0.5 rounded text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit.substring(0,4)}</span></td><td class="${cTD} text-slate-500">${formatBRDate(dataPg)}</td><td class="${cTD} text-blue-600 font-bold">${formatBRDate(dataPix)}</td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1 py-0.5 rounded">✏️</button><button data-delete-id="${r.id}" class="btn-delete-op text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1 py-0.5 rounded shadow-sm">🗑️</button></div></td></tr>`;
+              return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD} text-center">${formatBRDate(r.data_servico)}</td><td class="${cTD} font-mono text-center">${r.sinistro_os || ""}</td><td class="${cTD} text-center">${modBadge}</td><td class="${cTD_Text} font-semibold max-w-[80px]" title="${r.seguradora || ""}">${r.seguradora || ""}</td><td class="${cTD_Text} text-slate-600 max-w-[90px]" title="${r.placa || "-"}">${r.placa || "-"}</td><td class="${cTD} text-right font-bold text-emerald-700 bg-emerald-50/40">${vSaida}</td><td class="${cTD} font-bold text-blue-700">${vKM}</td><td class="${cTD}">${vVChao}</td><td class="${cTD} font-mono">${vKMChao}</td><td class="${cTD} font-mono">${vKMExc}</td><td class="${cTD}">${vVExc}</td><td class="${cTD} font-mono">${vKMCli}</td><td class="${cTD}">${vHTHP}</td><td class="${cTD}">${vPatins}</td><td class="${cTD} font-semibold text-rose-700">${vPedagio}</td><td class="${cTD} font-bold">${vBruto}</td><td class="${cTD} font-bold text-rose-700">${vRepasse}</td><td class="${cTD} font-extrabold text-emerald-700 bg-emerald-50/50">${formatBRL(valLucro)}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1 py-0.5 rounded text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit.substring(0, 4)}</span></td><td class="${cTD} text-slate-500">${formatBRDate(dataPg)}</td><td class="${cTD} text-blue-600 font-bold">${formatBRDate(dataPix)}</td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1 py-0.5 rounded">✏️</button><button data-delete-id="${r.id}" class="btn-delete-op text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1 py-0.5 rounded shadow-sm">🗑️</button></div></td></tr>`;
             })
             .join("");
         } else if (tab === "creditos") {
@@ -3396,15 +3548,23 @@
               sumBruto += Number(r.valor_bruto) || 0;
               sumLucro += Number(r.valor_liquido) || 0;
               const rowBg = index % 2 === 0 ? "bg-white" : "bg-slate-100";
-              
+
               let sit = r.situacao || "A Receber";
               let obsClean = r.observacoes || "-";
-              if (obsClean.toLowerCase().includes("situação: pago")) sit = "Pago";
-              if (obsClean.toLowerCase().includes("situação: cancelada")) sit = "Cancelada";
-              if (obsClean.startsWith("Situação: ")) obsClean = obsClean.split(" | ")[1] || "-";
+              if (obsClean.toLowerCase().includes("situação: pago"))
+                sit = "Pago";
+              if (obsClean.toLowerCase().includes("situação: cancelada"))
+                sit = "Cancelada";
+              if (obsClean.startsWith("Situação: "))
+                obsClean = obsClean.split(" | ")[1] || "-";
 
-              let sitBadge = sit === "Pago" ? "bg-blue-100 text-blue-800" : sit.toLowerCase() === "cancelada" ? "bg-rose-100 text-rose-800" : "bg-yellow-100 text-yellow-800";
-              
+              let sitBadge =
+                sit === "Pago"
+                  ? "bg-blue-100 text-blue-800"
+                  : sit.toLowerCase() === "cancelada"
+                    ? "bg-rose-100 text-rose-800"
+                    : "bg-yellow-100 text-yellow-800";
+
               const valPed = Number(r.valor_pedagio) || 0;
               let pedBadgeHtml = "";
               let valPedHtml = "";
@@ -3415,8 +3575,12 @@
               } else {
                 valPedHtml = `<span class="text-rose-700 font-bold">${formatBRL(valPed)}</span>`;
                 let pedStatus = r.pedagio_recebido || "Não";
-                if (pedStatus === "-" || pedStatus.trim() === "") pedStatus = "Não";
-                let pedBadgeCls = pedStatus.toLowerCase() === "sim" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800";
+                if (pedStatus === "-" || pedStatus.trim() === "")
+                  pedStatus = "Não";
+                let pedBadgeCls =
+                  pedStatus.toLowerCase() === "sim"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-rose-100 text-rose-800";
                 pedBadgeHtml = `<span data-id="${r.id}" class="inline-pedagio-toggle px-1.5 py-0.5 rounded text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${pedBadgeCls}">${pedStatus}</span>`;
               }
 
@@ -3431,7 +3595,10 @@
               sumLucro += Number(r.valor) || 0;
               const rowBg = index % 2 === 0 ? "bg-white" : "bg-slate-100";
               const sit = r.forma_pagamento || "A Pagar";
-              const bCls = sit === "Pago" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer";
+              const bCls =
+                sit === "Pago"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer";
               const dataPg = r.data_pagamento || "-";
               return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD}">${formatBRDate(r.data_despesa)}</td><td class="${cTD_Text} font-semibold truncate max-w-[160px]" title="${r.categoria}">${r.categoria}</td><td class="${cTD_Text} truncate max-w-[200px]" title="${r.descricao} - ${r.fornecedor || ""}">${r.descricao}<br><span class="text-[9px] text-slate-500">${r.fornecedor || ""}</span></td><td class="${cTD} font-extrabold text-rose-700">${formatBRL(r.valor)}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1.5 py-0.5 rounded-full text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit}</span></td><td class="${cTD} text-slate-500">${formatBRDate(dataPg)}</td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[9px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1.5 py-1 rounded">✏️ Edit</button><button data-delete-id="${r.id}" class="btn-delete-op text-[9px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1.5 py-1 rounded shadow-sm hover:shadow" title="Excluir Lançamento">🗑️</button></div></td></tr>`;
             })
@@ -3445,14 +3612,21 @@
               sumLucro += valBruto;
               const rowBg = index % 2 === 0 ? "bg-white" : "bg-slate-100";
               let sit = r.status_pagamento || "Pendente";
-              const bCls = sit === "Pago" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
-              const catBadge = r.categoria_reboque_taxi === "Táxi" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200";
+              const bCls =
+                sit === "Pago"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-amber-100 text-amber-800";
+              const catBadge =
+                r.categoria_reboque_taxi === "Táxi"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-blue-50 text-blue-700 border-blue-200";
               return `<tr class="${rowBg} hover:bg-slate-200 transition"><td class="${cTD}">${formatBRDate(r.data_servico)}</td><td class="${cTD_Text} font-bold truncate max-w-[150px]" title="${r.cliente_seguradora}">${r.cliente_seguradora}</td><td class="${cTD_Text} text-slate-700 truncate max-w-[180px]" title="${r.servico_descricao || ""}">${r.servico_descricao || "-"}<br><span class="text-[9px] font-mono text-slate-500">${r.nota_fiscal || ""}</span></td><td class="${cTD}"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${catBadge}">${r.categoria_reboque_taxi}</span></td><td class="${cTD} font-extrabold text-slate-700">${formatBRL(valBruto)}</td><td class="${cTD}"><span data-id="${r.id}" class="inline-status-toggle px-1.5 py-0.5 rounded-full text-[9px] font-bold transition border border-transparent hover:border-slate-400 cursor-pointer ${bCls}">${sit}</span></td><td class="${cTD} text-slate-500">${formatBRDate(r.data_pagamento || "-")}</td><td class="${cTD}"><div class="flex items-center justify-center gap-1"><button data-id="${r.id}" class="btn-edit-op text-[9px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1.5 py-1 rounded">✏️ Edit</button><button data-delete-id="${r.id}" class="btn-delete-op text-[9px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1.5 py-1 rounded shadow-sm hover:shadow" title="Excluir">🗑️</button></div></td></tr>`;
             })
             .join("");
         }
 
-        let sumKm = 0, sumExtra = 0;
+        let sumKm = 0,
+          sumExtra = 0;
         rows.forEach((r) => {
           if (tab === "reboque") {
             sumKm += Number(r.km_rodado) || 0;
@@ -3465,35 +3639,52 @@
           }
         });
 
-        if (document.getElementById("sumVal1")) document.getElementById("sumVal1").textContent = rows.length + " registros";
-        if (document.getElementById("sumVal2")) document.getElementById("sumVal2").textContent = formatBRL(sumBruto);
-        if (document.getElementById("sumVal3")) document.getElementById("sumVal3").textContent = formatBRL(sumLucro);
+        if (document.getElementById("sumVal1"))
+          document.getElementById("sumVal1").textContent =
+            rows.length + " registros";
+        if (document.getElementById("sumVal2"))
+          document.getElementById("sumVal2").textContent = formatBRL(sumBruto);
+        if (document.getElementById("sumVal3"))
+          document.getElementById("sumVal3").textContent = formatBRL(sumLucro);
 
         const box4 = document.getElementById("sumBox4");
         const box5 = document.getElementById("sumBox5");
 
         if (tab === "reboque" || tab === "mateus") {
           box4?.classList.remove("hidden");
-          if (document.getElementById("sumVal4")) document.getElementById("sumVal4").textContent = sumKm.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " km";
+          if (document.getElementById("sumVal4"))
+            document.getElementById("sumVal4").textContent =
+              sumKm.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) +
+              " km";
         } else {
           box4?.classList.add("hidden");
         }
 
         if (tab === "reboque") {
           box5?.classList.remove("hidden");
-          if (document.getElementById("sumLabel5")) document.getElementById("sumLabel5").textContent = "Total Pedágios";
-          if (document.getElementById("sumVal5")) document.getElementById("sumVal5").textContent = formatBRL(sumExtra);
+          if (document.getElementById("sumLabel5"))
+            document.getElementById("sumLabel5").textContent = "Total Pedágios";
+          if (document.getElementById("sumVal5"))
+            document.getElementById("sumVal5").textContent =
+              formatBRL(sumExtra);
         } else if (tab === "colaboradores" || tab === "mateus") {
           box5?.classList.remove("hidden");
-          if (document.getElementById("sumLabel5")) document.getElementById("sumLabel5").textContent = "Repasse / Comissão";
-          if (document.getElementById("sumVal5")) document.getElementById("sumVal5").textContent = formatBRL(sumExtra);
+          if (document.getElementById("sumLabel5"))
+            document.getElementById("sumLabel5").textContent =
+              "Repasse / Comissão";
+          if (document.getElementById("sumVal5"))
+            document.getElementById("sumVal5").textContent =
+              formatBRL(sumExtra);
         } else {
           box5?.classList.add("hidden");
         }
 
         const grid = document.getElementById("summaryStripGrid");
         if (grid) {
-          const visCount = 3 + (box4?.classList.contains("hidden") ? 0 : 1) + (box5?.classList.contains("hidden") ? 0 : 1);
+          const visCount =
+            3 +
+            (box4?.classList.contains("hidden") ? 0 : 1) +
+            (box5?.classList.contains("hidden") ? 0 : 1);
           grid.className = `grid grid-cols-2 lg:grid-cols-${visCount} gap-3`;
         }
       }
@@ -3590,7 +3781,11 @@
           container.innerHTML = `<div><label class="block text-[11px] font-bold mb-1 text-slate-700">Data do Serviço *</label><input id="f_data" type="date" value="${today}" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-bold mb-1 text-slate-700">Seguradora / Cliente *</label><input id="f_seg" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-bold mb-1 text-slate-700">Nº NF</label><input id="f_nf" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-bold mb-1 text-slate-700">Categoria *</label><select id="f_cat" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"><option value="Reboque">Reboque</option><option value="Táxi">Táxi</option></select></div><div class="sm:col-span-2"><label class="block text-[11px] font-bold mb-1 text-slate-700">Serviço / Rota</label><input id="f_desc" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Valor Bruto (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50" /></div><div><label class="block text-[11px] font-bold mb-1 text-slate-700">Status</label><select id="f_status" class="w-full px-3 py-2 text-[12px] font-semibold rounded-lg border border-slate-300"><option value="Pendente">Pendente / A Receber</option><option value="Pago">Pago / Recebido</option></select></div><div class="sm:col-span-2"><label class="block text-[11px] font-bold mb-1 text-slate-700">Data Pgto (Baixa)</label><input id="f_datapg" type="date" class="w-full px-3 py-2 text-[12px] rounded-lg border border-slate-300" /></div>`;
         }
 
-        document.querySelectorAll(".calc-input").forEach((inp) => safeAddListener(inp.id, "input", updateLiveFormulaPreview));
+        document
+          .querySelectorAll(".calc-input")
+          .forEach((inp) =>
+            safeAddListener(inp.id, "input", updateLiveFormulaPreview),
+          );
         updateLiveFormulaPreview();
       }
 
@@ -3639,7 +3834,9 @@
         const container = document.getElementById("siteQueueList");
         if (!container) return;
 
-        container.innerHTML = state.siteQueue.map((item) => `
+        container.innerHTML = state.siteQueue
+          .map(
+            (item) => `
           <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-2"><span class="font-bold text-xs text-slate-900">${item.nome_cliente}</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">${item.tipo_ocorrencia}</span></div>
@@ -3648,7 +3845,9 @@
             </div>
             <button type="button" data-convert-id="${item.id}" class="btn-convert-os px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm">＋ Gerar OS no Topo</button>
           </div>
-        `).join("");
+        `,
+          )
+          .join("");
 
         document.querySelectorAll(".btn-convert-os").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -3660,7 +3859,8 @@
               data_servico: today,
               sinistro_os: "SITE-" + found.id,
               seguradora: "Particular / Site",
-              origem_destino: found.local_origem + " -> " + (found.local_destino || "Base"),
+              origem_destino:
+                found.local_origem + " -> " + (found.local_destino || "Base"),
               km_rodado: 45,
               pedagio: 0,
               outros_custos: 18.5,
@@ -3669,7 +3869,12 @@
               despesa_estimada: 66.2,
               lucro_estimado: 213.8,
               status_pagamento: "Pendente",
-              observacoes: "Cliente Site: " + found.nome_cliente + " (" + found.telefone_whatsapp + ")",
+              observacoes:
+                "Cliente Site: " +
+                found.nome_cliente +
+                " (" +
+                found.telefone_whatsapp +
+                ")",
             };
             state.reboque.unshift(newReb);
             found.status_atendimento = "Convertido em OS";
@@ -3695,8 +3900,12 @@
         ordenados.forEach((p) => {
           if (p.telefone) {
             const numLimpo = String(p.telefone).replace(/\D/g, "");
-            const nomeExibicao = p.empresa ? `${p.nome} (${p.empresa})` : p.nome;
-            const cidadeUF = p.cidade ? `${p.cidade}/${p.estado}` : p.estado || "S/ Local";
+            const nomeExibicao = p.empresa
+              ? `${p.nome} (${p.empresa})`
+              : p.nome;
+            const cidadeUF = p.cidade
+              ? `${p.cidade}/${p.estado}`
+              : p.estado || "S/ Local";
             const opt = document.createElement("option");
             opt.value = `${nomeExibicao} | ${numLimpo}`;
             opt.textContent = `${cidadeUF} - [${p.categoria}]`;
@@ -3709,7 +3918,13 @@
         if (dspTipo && dspDestino) {
           dspTipo.addEventListener("change", (e) => {
             const tipo = e.target.value;
-            if (["Troca de Pneu", "Auxiliar de Partida (Bateria)", "Chaveiro (Abertura de Porta)"].includes(tipo)) {
+            if (
+              [
+                "Troca de Pneu",
+                "Auxiliar de Partida (Bateria)",
+                "Chaveiro (Abertura de Porta)",
+              ].includes(tipo)
+            ) {
               dspDestino.removeAttribute("required");
               dspDestino.placeholder = "Não se aplica";
             } else {
@@ -3724,13 +3939,21 @@
         const loadingOverlay = document.getElementById("loadingOverlay");
         const loadingText = document.getElementById("loadingOverlayText");
         if (loadingOverlay) loadingOverlay.classList.remove("hidden");
-        if (loadingText) loadingText.textContent = "Preparando a extração dos blocos de dados...";
+        if (loadingText)
+          loadingText.textContent =
+            "Preparando a extração dos blocos de dados...";
 
         async function fetchAll(tabela, colunaOrdem) {
-          let todosOsDados = [], inicio = 0;
+          let todosOsDados = [],
+            inicio = 0;
           while (true) {
-            if (loadingText) loadingText.textContent = `Baixando pacotes de '${tabela}'... (${todosOsDados.length} registros extraídos)`;
-            const { data, err } = await state.supabaseClient.from(tabela).select("*").order(colunaOrdem, { ascending: false }).range(inicio, inicio + 999);
+            if (loadingText)
+              loadingText.textContent = `Baixando pacotes de '${tabela}'... (${todosOsDados.length} registros extraídos)`;
+            const { data, err } = await state.supabaseClient
+              .from(tabela)
+              .select("*")
+              .order(colunaOrdem, { ascending: false })
+              .range(inicio, inicio + 999);
             if (err || !data) break;
             todosOsDados = todosOsDados.concat(data);
             if (data.length < 1000) break;
@@ -3739,7 +3962,8 @@
           return todosOsDados;
         }
 
-        const [reb, col, mat, cred, desp, parc, meiF, meiS, configResp] = await Promise.all([
+        const [reb, col, mat, cred, desp, parc, meiF, meiS, configResp] =
+          await Promise.all([
             fetchAll("reboque_fabio", "data_servico"),
             fetchAll("servicos_colaboradores", "data_servico"),
             fetchAll("servicos_mateus", "data_servico"),
@@ -3748,7 +3972,10 @@
             fetchAll("parceiros_contatos", "id"),
             fetchAll("mei_fabio_faturamento", "data_servico"),
             fetchAll("mei_silvia_faturamento", "data_servico"),
-            state.supabaseClient.from("configuracoes_financeiras").select("*").limit(1),
+            state.supabaseClient
+              .from("configuracoes_financeiras")
+              .select("*")
+              .limit(1),
           ]);
 
         state.reboque = reb;
@@ -3764,30 +3991,53 @@
           const cfg = configResp.data[0];
           state.parametros = {
             imposto_das: cfg.imposto_das ?? state.parametros.imposto_das,
-            taxa_escritorio: cfg.taxa_escritorio ?? state.parametros.taxa_escritorio,
+            taxa_escritorio:
+              cfg.taxa_escritorio ?? state.parametros.taxa_escritorio,
             margem_lucro: cfg.margem_lucro ?? state.parametros.margem_lucro,
             custo_km: cfg.custo_km ?? state.parametros.custo_km,
             piso_minimo: cfg.piso_minimo ?? state.parametros.piso_minimo,
             imposto_colab: cfg.imposto_colab ?? state.parametros.imposto_colab,
             diesel_preco: cfg.diesel_preco ?? state.parametros.diesel_preco,
             diesel_kml: cfg.diesel_kml ?? state.parametros.diesel_kml,
-            folha_encargos: cfg.folha_encargos ?? state.parametros.folha_encargos,
-            custos_base_caminhao: cfg.custos_base_caminhao ?? state.parametros.custos_base_caminhao,
-            manutencao_variavel: cfg.manutencao_variavel ?? state.parametros.manutencao_variavel,
-            km_medio_mensal: cfg.km_medio_mensal ?? state.parametros.km_medio_mensal,
-            faturamento_medio: cfg.faturamento_medio ?? state.parametros.faturamento_medio,
-            valor_guia_das: cfg.valor_guia_das ?? state.parametros.valor_guia_das,
-            custo_escritorio_fixo: cfg.custo_escritorio_fixo ?? state.parametros.custo_escritorio_fixo,
+            folha_encargos:
+              cfg.folha_encargos ?? state.parametros.folha_encargos,
+            custos_base_caminhao:
+              cfg.custos_base_caminhao ?? state.parametros.custos_base_caminhao,
+            manutencao_variavel:
+              cfg.manutencao_variavel ?? state.parametros.manutencao_variavel,
+            km_medio_mensal:
+              cfg.km_medio_mensal ?? state.parametros.km_medio_mensal,
+            faturamento_medio:
+              cfg.faturamento_medio ?? state.parametros.faturamento_medio,
+            valor_guia_das:
+              cfg.valor_guia_das ?? state.parametros.valor_guia_das,
+            custo_escritorio_fixo:
+              cfg.custo_escritorio_fixo ??
+              state.parametros.custo_escritorio_fixo,
           };
         }
 
-        if (document.getElementById("count-reboque")) document.getElementById("count-reboque").textContent = state.reboque.length;
-        if (document.getElementById("count-mei-fabio")) document.getElementById("count-mei-fabio").textContent = state.mei_fabio.length;
-        if (document.getElementById("count-mei-silvia")) document.getElementById("count-mei-silvia").textContent = state.mei_silvia.length;
-        if (document.getElementById("count-colaboradores")) document.getElementById("count-colaboradores").textContent = state.colaboradores.length;
-        if (document.getElementById("count-mateus")) document.getElementById("count-mateus").textContent = state.mateus.length;
-        if (document.getElementById("count-creditos")) document.getElementById("count-creditos").textContent = state.creditos.length;
-        if (document.getElementById("count-despesas")) document.getElementById("count-despesas").textContent = state.despesas.length;
+        if (document.getElementById("count-reboque"))
+          document.getElementById("count-reboque").textContent =
+            state.reboque.length;
+        if (document.getElementById("count-mei-fabio"))
+          document.getElementById("count-mei-fabio").textContent =
+            state.mei_fabio.length;
+        if (document.getElementById("count-mei-silvia"))
+          document.getElementById("count-mei-silvia").textContent =
+            state.mei_silvia.length;
+        if (document.getElementById("count-colaboradores"))
+          document.getElementById("count-colaboradores").textContent =
+            state.colaboradores.length;
+        if (document.getElementById("count-mateus"))
+          document.getElementById("count-mateus").textContent =
+            state.mateus.length;
+        if (document.getElementById("count-creditos"))
+          document.getElementById("count-creditos").textContent =
+            state.creditos.length;
+        if (document.getElementById("count-despesas"))
+          document.getElementById("count-despesas").textContent =
+            state.despesas.length;
 
         try {
           if (state.activeTab === "dashboard") {
@@ -3801,7 +4051,9 @@
             renderActiveTable();
           }
         } catch (err) {
-          showToast("Aviso: Ocorreu um erro visual, mas os dados foram carregados.");
+          showToast(
+            "Aviso: Ocorreu um erro visual, mas os dados foram carregados.",
+          );
         } finally {
           if (loadingOverlay) loadingOverlay.classList.add("hidden");
         }
@@ -3810,29 +4062,49 @@
       // =======================================================
       // LÓGICA DA CALCULADORA B2C E ROTAS (PARTICULARES)
       // =======================================================
-      let rotasParticulares = JSON.parse(localStorage.getItem("asl_rotas_b2c")) || [
+      let rotasParticulares = JSON.parse(
+        localStorage.getItem("asl_rotas_b2c"),
+      ) || [
         { rota: "Laranjal (Urbano)", km: 10 },
         { rota: "Laranjal x Muriaé", km: 60 },
         { rota: "Laranjal x Leopoldina", km: 50 },
         { rota: "Laranjal x Cataguases", km: 80 },
         { rota: "Laranjal x Recreio", km: 40 },
-        { rota: "Laranjal x Palma", km: 55 }
+        { rota: "Laranjal x Palma", km: 55 },
       ];
 
       function renderRotasB2c() {
         const select = document.getElementById("calcB2cRota");
         if (!select) return;
-        select.innerHTML = '<option value="">Selecione uma rota rápida...</option>' + 
-          rotasParticulares.map((r, i) => `<option value="${r.km}">${r.rota} (${r.km}km total)</option>`).join("");
+        select.innerHTML =
+          '<option value="">Selecione uma rota rápida...</option>' +
+          rotasParticulares
+            .map(
+              (r, i) =>
+                `<option value="${r.km}">${r.rota} (${r.km}km total)</option>`,
+            )
+            .join("");
       }
 
       function calcularPrecoB2c() {
-        const kmTotal = Number(document.getElementById("calcB2cKm")?.value || 0);
-        const saida = Number(document.getElementById("calcB2cSaida")?.value || 0);
-        const valorKm = Number(document.getElementById("calcB2cValorKm")?.value || 0);
-        const cenario = Number(document.getElementById("calcB2cCenario")?.value || 0);
-        const pedagio = Number(document.getElementById("calcB2cPedagio")?.value || 0);
-        const extra = Number(document.getElementById("calcB2cExtra")?.value || 0);
+        const kmTotal = Number(
+          document.getElementById("calcB2cKm")?.value || 0,
+        );
+        const saida = Number(
+          document.getElementById("calcB2cSaida")?.value || 0,
+        );
+        const valorKm = Number(
+          document.getElementById("calcB2cValorKm")?.value || 0,
+        );
+        const cenario = Number(
+          document.getElementById("calcB2cCenario")?.value || 0,
+        );
+        const pedagio = Number(
+          document.getElementById("calcB2cPedagio")?.value || 0,
+        );
+        const extra = Number(
+          document.getElementById("calcB2cExtra")?.value || 0,
+        );
 
         let kmExcedente = 0;
         let precoBase = saida;
@@ -3840,17 +4112,19 @@
         // Aplica a Franquia da Saída (ex: 40km)
         if (kmTotal > 40) {
           kmExcedente = kmTotal - 40;
-          precoBase += (kmExcedente * valorKm);
+          precoBase += kmExcedente * valorKm;
         }
 
         const acrescimoCenario = precoBase * (cenario / 100);
         const precoFinal = precoBase + acrescimoCenario + pedagio + extra;
 
         if (document.getElementById("lblExcedente")) {
-          document.getElementById("lblExcedente").textContent = `KM Excedente: ${kmExcedente.toFixed(1)}km`;
+          document.getElementById("lblExcedente").textContent =
+            `KM Excedente: ${kmExcedente.toFixed(1)}km`;
         }
         if (document.getElementById("calcB2cTotal")) {
-          document.getElementById("calcB2cTotal").textContent = formatBRL(precoFinal);
+          document.getElementById("calcB2cTotal").textContent =
+            formatBRL(precoFinal);
         }
       }
 
@@ -3864,7 +4138,7 @@
             calcularPrecoB2c();
           }
         });
-        
+
         safeAddListener("calcB2cVeiculo", "change", (e) => {
           const opt = e.target.options[e.target.selectedIndex];
           if (opt.value) {
@@ -3873,39 +4147,69 @@
             calcularPrecoB2c();
           }
         });
-        
-        document.querySelectorAll(".b2c-input").forEach((el) => safeAddListener(el.id, "input", calcularPrecoB2c));
+
+        document
+          .querySelectorAll(".b2c-input")
+          .forEach((el) => safeAddListener(el.id, "input", calcularPrecoB2c));
         safeAddListener("calcB2cCenario", "change", calcularPrecoB2c);
 
         safeAddListener("btnManageRoutes", "click", () => {
-          const acao = prompt("⚙️ GERENCIAR CIDADES E ROTAS\n\nDigite 1 para ADICIONAR NOVA ROTA\nDigite 2 para EXCLUIR UMA ROTA");
+          const acao = prompt(
+            "⚙️ GERENCIAR CIDADES E ROTAS\n\nDigite 1 para ADICIONAR NOVA ROTA\nDigite 2 para EXCLUIR UMA ROTA",
+          );
           if (acao === "1") {
-            const nome = prompt("Digite o nome da Rota/Cidade (Ex: Base x Muriaé):");
+            const nome = prompt(
+              "Digite o nome da Rota/Cidade (Ex: Base x Muriaé):",
+            );
             if (!nome) return;
-            const km = parseFloat(prompt("Digite a distância TOTAL em KM (Ida e Volta):"));
+            const km = parseFloat(
+              prompt("Digite a distância TOTAL em KM (Ida e Volta):"),
+            );
             if (nome && km) {
               rotasParticulares.push({ rota: nome, km: km });
-              localStorage.setItem("asl_rotas_b2c", JSON.stringify(rotasParticulares));
+              localStorage.setItem(
+                "asl_rotas_b2c",
+                JSON.stringify(rotasParticulares),
+              );
               renderRotasB2c();
               showToast("✔ Rota adicionada com sucesso!");
             }
           } else if (acao === "2") {
             let lista = "";
-            rotasParticulares.forEach((r, i) => (lista += `${i} - ${r.rota}\n`));
-            const exc = prompt(`Qual rota deseja excluir? Digite o NÚMERO correspondente:\n\n${lista}`);
+            rotasParticulares.forEach(
+              (r, i) => (lista += `${i} - ${r.rota}\n`),
+            );
+            const exc = prompt(
+              `Qual rota deseja excluir? Digite o NÚMERO correspondente:\n\n${lista}`,
+            );
             if (exc !== null && rotasParticulares[exc]) {
               rotasParticulares.splice(exc, 1);
-              localStorage.setItem("asl_rotas_b2c", JSON.stringify(rotasParticulares));
+              localStorage.setItem(
+                "asl_rotas_b2c",
+                JSON.stringify(rotasParticulares),
+              );
               renderRotasB2c();
               showToast("✔ Rota removida da listagem!");
             }
           }
         });
 
-        safeAddListener("calcBaseColab", "input", atualizarCalculadoraParceiros);
-        safeAddListener("calcImpostoAdicional", "input", atualizarCalculadoraParceiros);
+        safeAddListener(
+          "calcBaseColab",
+          "input",
+          atualizarCalculadoraParceiros,
+        );
+        safeAddListener(
+          "calcImpostoAdicional",
+          "input",
+          atualizarCalculadoraParceiros,
+        );
         safeAddListener("calcMargem", "input", atualizarCalculadoraParceiros);
-        safeAddListener("calcLucroFixo", "input", atualizarCalculadoraParceiros);
+        safeAddListener(
+          "calcLucroFixo",
+          "input",
+          atualizarCalculadoraParceiros,
+        );
         safeAddListener("calcMetodo", "change", atualizarCalculadoraParceiros);
 
         safeAddListener("calcCenario", "change", (e) => {
@@ -3926,9 +4230,15 @@
           state.searchQuery = e.target.value;
           renderActiveTable();
         });
-        
-        ["dateStartFilter", "dateEndFilter", "statusFilter", "seguradoraFilter", "baixaFilter"].forEach((id) => safeAddListener(id, "change", renderActiveTable));
-        
+
+        [
+          "dateStartFilter",
+          "dateEndFilter",
+          "statusFilter",
+          "seguradoraFilter",
+          "baixaFilter",
+        ].forEach((id) => safeAddListener(id, "change", renderActiveTable));
+
         safeAddListener("btnPrintTable", "click", () => window.print());
 
         safeAddListener("btnExportCSV", "click", () => {
@@ -3936,11 +4246,16 @@
           const tableBody = document.getElementById("tableBody");
           if (!tableHead || !tableBody) return;
           let csvContent = "";
-          const headers = Array.from(tableHead.querySelectorAll("th")).map((th) => `"${th.innerText.trim()}"`);
+          const headers = Array.from(tableHead.querySelectorAll("th")).map(
+            (th) => `"${th.innerText.trim()}"`,
+          );
           headers.pop();
           csvContent += headers.join(";") + "\n";
           const rows = Array.from(tableBody.querySelectorAll("tr"));
-          if (rows.length === 0 || (rows.length === 1 && rows[0].innerText.includes("Nenhum"))) {
+          if (
+            rows.length === 0 ||
+            (rows.length === 1 && rows[0].innerText.includes("Nenhum"))
+          ) {
             showToast("⚠️ Não há dados visíveis para exportar.");
             return;
           }
@@ -3948,19 +4263,30 @@
             const cols = Array.from(tr.querySelectorAll("td"));
             cols.pop();
             const rowData = cols.map((td) => {
-              let text = td.innerText.replace(/(\r\n|\n|\r)/gm, " - ").replace(/"/g, '""').trim();
+              let text = td.innerText
+                .replace(/(\r\n|\n|\r)/gm, " - ")
+                .replace(/"/g, '""')
+                .trim();
               return `"${text}"`;
             });
             csvContent += rowData.join(";") + "\n";
           });
           const bom = "\uFEFF";
-          const blob = new Blob([bom + csvContent], { type: "text/csv;charset=utf-8;" });
+          const blob = new Blob([bom + csvContent], {
+            type: "text/csv;charset=utf-8;",
+          });
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
           link.setAttribute("href", url);
           const dataAtual = new Date().toISOString().slice(0, 10);
-          const nomeAba = document.getElementById("tableTitle")?.innerText.replace(/[^a-zA-Z0-9]/g, "_") || "Relatorio";
-          link.setAttribute("download", `Faturamento_${nomeAba}_${dataAtual}.csv`);
+          const nomeAba =
+            document
+              .getElementById("tableTitle")
+              ?.innerText.replace(/[^a-zA-Z0-9]/g, "_") || "Relatorio";
+          link.setAttribute(
+            "download",
+            `Faturamento_${nomeAba}_${dataAtual}.csv`,
+          );
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
@@ -3976,7 +4302,9 @@
             const year = today.getFullYear();
             const month = today.getMonth();
             const format = (d) => {
-              const adjustedDate = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+              const adjustedDate = new Date(
+                d.getTime() - d.getTimezoneOffset() * 60000,
+              );
               return adjustedDate.toISOString().slice(0, 10);
             };
             if (period === "mes_atual") {
@@ -3998,30 +4326,43 @@
 
         safeAddListener("btnAddRowTab", "click", () => {
           document.getElementById("edit_row_id").value = "";
-          document.getElementById("modalAddTitle").textContent = "Novo Lançamento";
+          document.getElementById("modalAddTitle").textContent =
+            "Novo Lançamento";
           document.getElementById("modalTargetTab").value = state.activeTab;
           buildQuickAddFields(state.activeTab);
           document.getElementById("modalQuickAdd").classList.remove("hidden");
         });
 
-        safeAddListener("btnCloseQuickAdd", "click", () => document.getElementById("modalQuickAdd").classList.add("hidden"));
-        safeAddListener("btnCancelQuickAdd", "click", () => document.getElementById("modalQuickAdd").classList.add("hidden"));
-        safeAddListener("modalTargetTab", "change", (e) => buildQuickAddFields(e.target.value));
+        safeAddListener("btnCloseQuickAdd", "click", () =>
+          document.getElementById("modalQuickAdd").classList.add("hidden"),
+        );
+        safeAddListener("btnCancelQuickAdd", "click", () =>
+          document.getElementById("modalQuickAdd").classList.add("hidden"),
+        );
+        safeAddListener("modalTargetTab", "change", (e) =>
+          buildQuickAddFields(e.target.value),
+        );
 
         safeAddListener("tableBody", "click", async (e) => {
-          
           const badgePedagio = e.target.closest(".inline-pedagio-toggle");
           if (badgePedagio && state.activeTab === "creditos") {
             const id = badgePedagio.getAttribute("data-id");
             const row = state.creditos.find((r) => String(r.id) === String(id));
             if (!row) return;
             const curr = row.pedagio_recebido || "Não";
-            const newVal = (curr.toLowerCase() === "sim") ? "Não" : "Sim";
-            if (!window.confirm(`Tem a certeza que deseja alterar o status do pedágio de "${curr}" para "${newVal}"?`)) {
+            const newVal = curr.toLowerCase() === "sim" ? "Não" : "Sim";
+            if (
+              !window.confirm(
+                `Tem a certeza que deseja alterar o status do pedágio de "${curr}" para "${newVal}"?`,
+              )
+            ) {
               return;
             }
             if (state.supabaseClient) {
-              const { error } = await state.supabaseClient.from("creditos_faturamento").update({ pedagio_recebido: newVal }).eq("id", id);
+              const { error } = await state.supabaseClient
+                .from("creditos_faturamento")
+                .update({ pedagio_recebido: newVal })
+                .eq("id", id);
               if (error) {
                 showToast("Erro ao alterar pedágio: " + error.message);
                 return;
@@ -4032,11 +4373,13 @@
             showToast("✔ Status de pedágio alterado com sucesso!");
             return;
           }
-                    
+
           const badge = e.target.closest(".inline-status-toggle");
           if (badge) {
             const id = badge.getAttribute("data-id");
-            const row = state[state.activeTab].find((r) => String(r.id) === String(id));
+            const row = state[state.activeTab].find(
+              (r) => String(r.id) === String(id),
+            );
             if (!row) return;
 
             let tblName, fldName, newVal;
@@ -4044,32 +4387,67 @@
               tblName = "creditos_faturamento";
               fldName = "situacao";
               const curr = row.situacao || "A Receber";
-              newVal = curr === "A Receber" ? "Pago" : curr === "Pago" ? "Cancelada" : "A Receber";
+              newVal =
+                curr === "A Receber"
+                  ? "Pago"
+                  : curr === "Pago"
+                    ? "Cancelada"
+                    : "A Receber";
             } else if (state.activeTab === "reboque") {
               tblName = "reboque_fabio";
               fldName = "status_pagamento";
-              newVal = (row.status_pagamento || "Pendente") === "Pago" ? "Pendente" : "Pago";
+              newVal =
+                (row.status_pagamento || "Pendente") === "Pago"
+                  ? "Pendente"
+                  : "Pago";
             } else if (state.activeTab === "colaboradores") {
               tblName = "servicos_colaboradores";
               fldName = "status_acerto";
-              newVal = (row.status_acerto || "Pendente") === "Pago" ? "Pendente" : "Pago";
+              newVal =
+                (row.status_acerto || "Pendente") === "Pago"
+                  ? "Pendente"
+                  : "Pago";
             } else if (state.activeTab === "mateus") {
               tblName = "servicos_mateus";
               fldName = "status_pagamento";
               const curr = row.status_pagamento || "Pendente";
-              newVal = curr === "Pendente" ? "Pago" : curr === "Pago" ? "Cancelada" : "Pendente";
+              newVal =
+                curr === "Pendente"
+                  ? "Pago"
+                  : curr === "Pago"
+                    ? "Cancelada"
+                    : "Pendente";
             } else if (state.activeTab === "despesas") {
               tblName = "despesas_gerais";
               fldName = "forma_pagamento";
-              newVal = (row.forma_pagamento || "A Pagar") === "Pago" ? "A Pagar" : "Pago";
-            } else if (state.activeTab === "mei_fabio" || state.activeTab === "mei_silvia") {
-              tblName = state.activeTab === "mei_fabio" ? "mei_fabio_faturamento" : "mei_silvia_faturamento";
+              newVal =
+                (row.forma_pagamento || "A Pagar") === "Pago"
+                  ? "A Pagar"
+                  : "Pago";
+            } else if (
+              state.activeTab === "mei_fabio" ||
+              state.activeTab === "mei_silvia"
+            ) {
+              tblName =
+                state.activeTab === "mei_fabio"
+                  ? "mei_fabio_faturamento"
+                  : "mei_silvia_faturamento";
               fldName = "status_pagamento";
-              newVal = (row.status_pagamento || "Pendente") === "Pago" ? "Pendente" : "Pago";
+              newVal =
+                (row.status_pagamento || "Pendente") === "Pago"
+                  ? "Pendente"
+                  : "Pago";
             }
 
-            const oldVal = row[fldName] || (state.activeTab === "despesas" ? "A Pagar" : "Pendente");
-            if (!window.confirm(`Você tem certeza que deseja alterar o status de "${oldVal}" para "${newVal}"?`)) return;
+            const oldVal =
+              row[fldName] ||
+              (state.activeTab === "despesas" ? "A Pagar" : "Pendente");
+            if (
+              !window.confirm(
+                `Você tem certeza que deseja alterar o status de "${oldVal}" para "${newVal}"?`,
+              )
+            )
+              return;
 
             if (state.supabaseClient && tblName) {
               const py = {};
@@ -4085,104 +4463,204 @@
           const btnEdit = e.target.closest(".btn-edit-op");
           if (btnEdit) {
             const id = btnEdit.getAttribute("data-id");
-            const row = state[state.activeTab].find((r) => String(r.id) === String(id));
+            const row = state[state.activeTab].find(
+              (r) => String(r.id) === String(id),
+            );
             if (!row) return;
             document.getElementById("edit_row_id").value = id;
             document.getElementById("modalTargetTab").value = state.activeTab;
             buildQuickAddFields(state.activeTab);
-            document.getElementById("modalAddTitle").textContent = "✏️ Editar Lançamento";
+            document.getElementById("modalAddTitle").textContent =
+              "✏️ Editar Lançamento";
 
             setTimeout(() => {
               const valToBR = (num) => {
-                 if (num === null || num === undefined) return "";
-                 return Number(num).toFixed(2).replace(".", ",");
+                if (num === null || num === undefined) return "";
+                return Number(num).toFixed(2).replace(".", ",");
               };
 
               if (state.activeTab === "reboque") {
                 document.getElementById("f_data").value = row.data_servico;
                 document.getElementById("f_os").value = row.sinistro_os;
-                if (document.getElementById("f_tipo")) document.getElementById("f_tipo").value = row.veiculo || "Reboque";
+                if (document.getElementById("f_tipo"))
+                  document.getElementById("f_tipo").value =
+                    row.veiculo || "Reboque";
                 document.getElementById("f_seg").value = row.seguradora;
                 document.getElementById("f_rota").value = row.origem_destino;
                 document.getElementById("f_km").value = valToBR(row.km_rodado);
-                document.getElementById("f_pedagio").value = valToBR(row.pedagio);
-                if (document.getElementById("f_valor_saida")) document.getElementById("f_valor_saida").value = valToBR(row.valor_saida);
-                document.getElementById("f_valor_chao").value = valToBR(row.valor_estrada_chao);
-                document.getElementById("f_km_chao").value = valToBR(row.km_estrada_chao);
-                document.getElementById("f_km_exc").value = valToBR(row.km_excedente);
-                document.getElementById("f_valor_exc").value = valToBR(row.valor_excedente);
-                document.getElementById("f_km_pago_cliente").value = valToBR(row.km_pago_cliente);
-                document.getElementById("f_ht_hp").value = valToBR(row.valor_ht_hp);
+                document.getElementById("f_pedagio").value = valToBR(
+                  row.pedagio,
+                );
+                if (document.getElementById("f_valor_saida"))
+                  document.getElementById("f_valor_saida").value = valToBR(
+                    row.valor_saida,
+                  );
+                document.getElementById("f_valor_chao").value = valToBR(
+                  row.valor_estrada_chao,
+                );
+                document.getElementById("f_km_chao").value = valToBR(
+                  row.km_estrada_chao,
+                );
+                document.getElementById("f_km_exc").value = valToBR(
+                  row.km_excedente,
+                );
+                document.getElementById("f_valor_exc").value = valToBR(
+                  row.valor_excedente,
+                );
+                document.getElementById("f_km_pago_cliente").value = valToBR(
+                  row.km_pago_cliente,
+                );
+                document.getElementById("f_ht_hp").value = valToBR(
+                  row.valor_ht_hp,
+                );
                 document.getElementById("f_patins").value = valToBR(row.patins);
-                document.getElementById("f_valor").value = valToBR(row.valor_servico);
-                document.getElementById("f_status").value = row.status_pagamento || "Pendente";
-                document.getElementById("f_datapg").value = row.data_pagamento || "";
+                document.getElementById("f_valor").value = valToBR(
+                  row.valor_servico,
+                );
+                document.getElementById("f_status").value =
+                  row.status_pagamento || "Pendente";
+                document.getElementById("f_datapg").value =
+                  row.data_pagamento || "";
               } else if (state.activeTab === "colaboradores") {
                 document.getElementById("f_data").value = row.data_servico;
                 document.getElementById("f_os").value = row.sinistro_os || "";
                 document.getElementById("f_colab").value = row.colaborador;
-                if (document.getElementById("f_tipo")) document.getElementById("f_tipo").value = row.veiculo || "Reboque";
+                if (document.getElementById("f_tipo"))
+                  document.getElementById("f_tipo").value =
+                    row.veiculo || "Reboque";
                 document.getElementById("f_seg").value = row.seguradora;
                 document.getElementById("f_rota").value = row.placa || "";
-                if (document.getElementById("f_pedagio")) document.getElementById("f_pedagio").value = valToBR(row.pedagio);
-                document.getElementById("f_valor").value = valToBR(row.valor_recebido);
-                document.getElementById("f_pago_colab").value = valToBR(row.valor_pago_colaborador);
-                document.getElementById("f_status").value = row.status_acerto || "Pendente";
-                document.getElementById("f_datapg").value = row.data_pagamento || "";
-                if (document.getElementById("f_data_pix")) document.getElementById("f_data_pix").value = row.data_pix || "";
+                if (document.getElementById("f_pedagio"))
+                  document.getElementById("f_pedagio").value = valToBR(
+                    row.pedagio,
+                  );
+                document.getElementById("f_valor").value = valToBR(
+                  row.valor_recebido,
+                );
+                document.getElementById("f_pago_colab").value = valToBR(
+                  row.valor_pago_colaborador,
+                );
+                document.getElementById("f_status").value =
+                  row.status_acerto || "Pendente";
+                document.getElementById("f_datapg").value =
+                  row.data_pagamento || "";
+                if (document.getElementById("f_data_pix"))
+                  document.getElementById("f_data_pix").value =
+                    row.data_pix || "";
               } else if (state.activeTab === "mateus") {
                 document.getElementById("f_data").value = row.data_servico;
                 document.getElementById("f_os").value = row.sinistro_os;
-                if (document.getElementById("f_tipo")) document.getElementById("f_tipo").value = row.veiculo || "Reboque";
+                if (document.getElementById("f_tipo"))
+                  document.getElementById("f_tipo").value =
+                    row.veiculo || "Reboque";
                 document.getElementById("f_seg").value = row.seguradora;
                 document.getElementById("f_rota").value = row.placa;
                 document.getElementById("f_km").value = valToBR(row.km_rodado);
-                if (document.getElementById("f_pedagio")) document.getElementById("f_pedagio").value = valToBR(row.pedagio);
-                if (document.getElementById("f_valor_saida")) document.getElementById("f_valor_saida").value = valToBR(row.valor_saida);
-                if (document.getElementById("f_valor_chao")) document.getElementById("f_valor_chao").value = valToBR(row.valor_estrada_chao);
-                if (document.getElementById("f_km_chao")) document.getElementById("f_km_chao").value = valToBR(row.km_estrada_chao);
-                if (document.getElementById("f_km_exc")) document.getElementById("f_km_exc").value = valToBR(row.km_excedente);
-                if (document.getElementById("f_valor_exc")) document.getElementById("f_valor_exc").value = valToBR(row.valor_excedente);
-                if (document.getElementById("f_km_pago_cliente")) document.getElementById("f_km_pago_cliente").value = valToBR(row.km_pago_cliente);
-                if (document.getElementById("f_ht_hp")) document.getElementById("f_ht_hp").value = valToBR(row.valor_ht_hp);
-                if (document.getElementById("f_patins")) document.getElementById("f_patins").value = valToBR(row.patins);
-                document.getElementById("f_valor").value = valToBR(row.valor_servico);
-                document.getElementById("f_pago_colab").value = valToBR(row.comissao_mateus);
-                document.getElementById("f_status").value = row.status_pagamento || "Pendente";
-                document.getElementById("f_datapg").value = row.data_pagamento || "";
-                if (document.getElementById("f_data_pix")) document.getElementById("f_data_pix").value = row.data_pix || "";
+                if (document.getElementById("f_pedagio"))
+                  document.getElementById("f_pedagio").value = valToBR(
+                    row.pedagio,
+                  );
+                if (document.getElementById("f_valor_saida"))
+                  document.getElementById("f_valor_saida").value = valToBR(
+                    row.valor_saida,
+                  );
+                if (document.getElementById("f_valor_chao"))
+                  document.getElementById("f_valor_chao").value = valToBR(
+                    row.valor_estrada_chao,
+                  );
+                if (document.getElementById("f_km_chao"))
+                  document.getElementById("f_km_chao").value = valToBR(
+                    row.km_estrada_chao,
+                  );
+                if (document.getElementById("f_km_exc"))
+                  document.getElementById("f_km_exc").value = valToBR(
+                    row.km_excedente,
+                  );
+                if (document.getElementById("f_valor_exc"))
+                  document.getElementById("f_valor_exc").value = valToBR(
+                    row.valor_excedente,
+                  );
+                if (document.getElementById("f_km_pago_cliente"))
+                  document.getElementById("f_km_pago_cliente").value = valToBR(
+                    row.km_pago_cliente,
+                  );
+                if (document.getElementById("f_ht_hp"))
+                  document.getElementById("f_ht_hp").value = valToBR(
+                    row.valor_ht_hp,
+                  );
+                if (document.getElementById("f_patins"))
+                  document.getElementById("f_patins").value = valToBR(
+                    row.patins,
+                  );
+                document.getElementById("f_valor").value = valToBR(
+                  row.valor_servico,
+                );
+                document.getElementById("f_pago_colab").value = valToBR(
+                  row.comissao_mateus,
+                );
+                document.getElementById("f_status").value =
+                  row.status_pagamento || "Pendente";
+                document.getElementById("f_datapg").value =
+                  row.data_pagamento || "";
+                if (document.getElementById("f_data_pix"))
+                  document.getElementById("f_data_pix").value =
+                    row.data_pix || "";
               } else if (state.activeTab === "creditos") {
                 document.getElementById("f_data").value = row.data_credito;
                 document.getElementById("f_seg").value = row.seguradora;
                 document.getElementById("f_nf").value = row.numero_nf;
-                document.getElementById("f_valor").value = valToBR(row.valor_bruto);
-                document.getElementById("f_status").value = row.situacao || "A Receber";
-                
-                if(document.getElementById("f_recibo_pedagio")) document.getElementById("f_recibo_pedagio").value = row.recibo_pedagio || "";
-                if(document.getElementById("f_valor_pedagio")) document.getElementById("f_valor_pedagio").value = valToBR(row.valor_pedagio);
-                if(document.getElementById("f_data_pedagio")) document.getElementById("f_data_pedagio").value = row.data_pedagio || "";
-                if(document.getElementById("f_pedagio_recebido")) document.getElementById("f_pedagio_recebido").value = row.pedagio_recebido || "Não";
-                
-                document.getElementById("f_obs_extra").value = row.observacoes || "";
-                document.getElementById("f_previsao").value = row.previsao_pagamento || "";
-                document.getElementById("f_datapg").value = row.data_pagamento || "";
+                document.getElementById("f_valor").value = valToBR(
+                  row.valor_bruto,
+                );
+                document.getElementById("f_status").value =
+                  row.situacao || "A Receber";
+
+                if (document.getElementById("f_recibo_pedagio"))
+                  document.getElementById("f_recibo_pedagio").value =
+                    row.recibo_pedagio || "";
+                if (document.getElementById("f_valor_pedagio"))
+                  document.getElementById("f_valor_pedagio").value = valToBR(
+                    row.valor_pedagio,
+                  );
+                if (document.getElementById("f_data_pedagio"))
+                  document.getElementById("f_data_pedagio").value =
+                    row.data_pedagio || "";
+                if (document.getElementById("f_pedagio_recebido"))
+                  document.getElementById("f_pedagio_recebido").value =
+                    row.pedagio_recebido || "Não";
+
+                document.getElementById("f_obs_extra").value =
+                  row.observacoes || "";
+                document.getElementById("f_previsao").value =
+                  row.previsao_pagamento || "";
+                document.getElementById("f_datapg").value =
+                  row.data_pagamento || "";
               } else if (state.activeTab === "despesas") {
                 document.getElementById("f_data").value = row.data_despesa;
                 document.getElementById("f_cat").value = row.categoria;
                 document.getElementById("f_desc").value = row.descricao;
                 document.getElementById("f_forn").value = row.fornecedor;
                 document.getElementById("f_valor").value = valToBR(row.valor);
-                document.getElementById("f_status").value = row.forma_pagamento || "A Pagar";
-                document.getElementById("f_datapg").value = row.data_pagamento || "";
-              } else if (state.activeTab === "mei_fabio" || state.activeTab === "mei_silvia") {
+                document.getElementById("f_status").value =
+                  row.forma_pagamento || "A Pagar";
+                document.getElementById("f_datapg").value =
+                  row.data_pagamento || "";
+              } else if (
+                state.activeTab === "mei_fabio" ||
+                state.activeTab === "mei_silvia"
+              ) {
                 document.getElementById("f_data").value = row.data_servico;
                 document.getElementById("f_seg").value = row.cliente_seguradora;
                 document.getElementById("f_nf").value = row.nota_fiscal || "";
-                document.getElementById("f_desc").value = row.servico_descricao || "";
-                document.getElementById("f_cat").value = row.categoria_reboque_taxi;
+                document.getElementById("f_desc").value =
+                  row.servico_descricao || "";
+                document.getElementById("f_cat").value =
+                  row.categoria_reboque_taxi;
                 document.getElementById("f_valor").value = valToBR(row.valor);
-                document.getElementById("f_status").value = row.status_pagamento || "Pendente";
-                document.getElementById("f_datapg").value = row.data_pagamento || "";
+                document.getElementById("f_status").value =
+                  row.status_pagamento || "Pendente";
+                document.getElementById("f_datapg").value =
+                  row.data_pagamento || "";
               }
               updateLiveFormulaPreview();
             }, 50);
@@ -4192,14 +4670,19 @@
           const btnDelete = e.target.closest(".btn-delete-op");
           if (btnDelete) {
             const id = btnDelete.getAttribute("data-delete-id");
-            if (!window.confirm("⚠️ ATENÇÃO: Tem a certeza que deseja EXCLUIR permanentemente este lançamento?\n\nEsta ação apagará o registo do banco de dados e não pode ser desfeita.")) {
+            if (
+              !window.confirm(
+                "⚠️ ATENÇÃO: Tem a certeza que deseja EXCLUIR permanentemente este lançamento?\n\nEsta ação apagará o registo do banco de dados e não pode ser desfeita.",
+              )
+            ) {
               return;
             }
 
             const tab = state.activeTab;
             let tblName = "";
             if (tab === "reboque") tblName = "reboque_fabio";
-            else if (tab === "colaboradores") tblName = "servicos_colaboradores";
+            else if (tab === "colaboradores")
+              tblName = "servicos_colaboradores";
             else if (tab === "mateus") tblName = "servicos_mateus";
             else if (tab === "creditos") tblName = "creditos_faturamento";
             else if (tab === "despesas") tblName = "despesas_gerais";
@@ -4207,9 +4690,14 @@
             else if (tab === "mei_silvia") tblName = "mei_silvia_faturamento";
 
             if (state.supabaseClient && tblName) {
-              const { error } = await state.supabaseClient.from(tblName).delete().eq("id", id);
+              const { error } = await state.supabaseClient
+                .from(tblName)
+                .delete()
+                .eq("id", id);
               if (error) {
-                showToast("Erro ao excluir do banco de dados: " + error.message);
+                showToast(
+                  "Erro ao excluir do banco de dados: " + error.message,
+                );
                 return;
               }
             }
@@ -4238,7 +4726,10 @@
           };
 
           const val = getVal("f_valor");
-          let payload = {}, tbl = "", calcLucro = 0, memoryPayload = {};
+          let payload = {},
+            tbl = "",
+            calcLucro = 0,
+            memoryPayload = {};
 
           const p = state.parametros;
           const taxaDas = p.imposto_das / 100;
@@ -4247,7 +4738,10 @@
 
           if (tab === "reboque") {
             tbl = "reboque_fabio";
-            const km = getVal("f_km"), ped = getVal("f_pedagio"), das = +(val * taxaDas).toFixed(2), desp = +(km * custoKm + ped + das).toFixed(2);
+            const km = getVal("f_km"),
+              ped = getVal("f_pedagio"),
+              das = +(val * taxaDas).toFixed(2),
+              desp = +(km * custoKm + ped + das).toFixed(2);
             calcLucro = +(val - desp).toFixed(2);
             payload = {
               data_servico: dataStr,
@@ -4269,10 +4763,17 @@
               status_pagamento: document.getElementById("f_status").value,
             };
             payload.data_pagamento = getDate("f_datapg");
-            memoryPayload = { ...payload, outros_custos: das, despesa_estimada: desp, lucro_estimado: calcLucro };
+            memoryPayload = {
+              ...payload,
+              outros_custos: das,
+              despesa_estimada: desp,
+              lucro_estimado: calcLucro,
+            };
           } else if (tab === "colaboradores") {
             tbl = "servicos_colaboradores";
-            const pagoCol = getVal("f_pago_colab"), ped = getVal("f_pedagio"), das = +(val * taxaColab).toFixed(2);
+            const pagoCol = getVal("f_pago_colab"),
+              ped = getVal("f_pedagio"),
+              das = +(val * taxaColab).toFixed(2);
             calcLucro = +(val - pagoCol - das).toFixed(2);
             payload = {
               data_servico: dataStr,
@@ -4286,12 +4787,15 @@
               valor_pago_colaborador: pagoCol,
               status_acerto: document.getElementById("f_status").value,
               data_pagamento: getDate("f_datapg"),
-              data_pix: getDate("f_data_pix")
+              data_pix: getDate("f_data_pix"),
             };
             memoryPayload = { ...payload, lucro_liquido: calcLucro };
           } else if (tab === "mateus") {
             tbl = "servicos_mateus";
-            const km = getVal("f_km"), repasse = getVal("f_pago_colab"), ped = getVal("f_pedagio"), das = +(val * taxaColab).toFixed(2);
+            const km = getVal("f_km"),
+              repasse = getVal("f_pago_colab"),
+              ped = getVal("f_pedagio"),
+              das = +(val * taxaColab).toFixed(2);
             calcLucro = +(val - repasse - das).toFixed(2);
             payload = {
               data_servico: dataStr,
@@ -4313,9 +4817,13 @@
               patins: getVal("f_patins"),
               status_pagamento: document.getElementById("f_status").value,
               data_pagamento: getDate("f_datapg"),
-              data_pix: getDate("f_data_pix")
+              data_pix: getDate("f_data_pix"),
             };
-            memoryPayload = { ...payload, combustivel_manutencao: das, lucro_empresa: calcLucro };
+            memoryPayload = {
+              ...payload,
+              combustivel_manutencao: das,
+              lucro_empresa: calcLucro,
+            };
           } else if (tab === "creditos") {
             tbl = "creditos_faturamento";
             const imp = +(val * taxaDas).toFixed(2);
@@ -4325,16 +4833,21 @@
               numero_nf: document.getElementById("f_nf").value,
               valor_bruto: val,
               imposto_retido: imp,
-              recibo_pedagio: document.getElementById("f_recibo_pedagio")?.value || null,
+              recibo_pedagio:
+                document.getElementById("f_recibo_pedagio")?.value || null,
               valor_pedagio: getVal("f_valor_pedagio"),
-              pedagio_recebido: document.getElementById("f_pedagio_recebido")?.value || "Não",
+              pedagio_recebido:
+                document.getElementById("f_pedagio_recebido")?.value || "Não",
               situacao: document.getElementById("f_status").value,
               observacoes: document.getElementById("f_obs_extra")?.value,
               data_pagamento: getDate("f_datapg"),
               previsao_pagamento: getDate("f_previsao"),
-              data_pedagio: getDate("f_data_pedagio")
+              data_pedagio: getDate("f_data_pedagio"),
             };
-            memoryPayload = { ...payload, valor_liquido: +(val - imp).toFixed(2) };
+            memoryPayload = {
+              ...payload,
+              valor_liquido: +(val - imp).toFixed(2),
+            };
           } else if (tab === "despesas") {
             tbl = "despesas_gerais";
             payload = {
@@ -4344,11 +4857,14 @@
               fornecedor: document.getElementById("f_forn").value,
               valor: val,
               forma_pagamento: document.getElementById("f_status").value,
-              data_pagamento: getDate("f_datapg")
+              data_pagamento: getDate("f_datapg"),
             };
             memoryPayload = { ...payload };
           } else if (tab === "mei_fabio" || tab === "mei_silvia") {
-            tbl = tab === "mei_fabio" ? "mei_fabio_faturamento" : "mei_silvia_faturamento";
+            tbl =
+              tab === "mei_fabio"
+                ? "mei_fabio_faturamento"
+                : "mei_silvia_faturamento";
             payload = {
               data_servico: dataStr,
               cliente_seguradora: document.getElementById("f_seg").value,
@@ -4357,22 +4873,40 @@
               categoria_reboque_taxi: document.getElementById("f_cat").value,
               valor: val,
               status_pagamento: document.getElementById("f_status").value,
-              data_pagamento: getDate("f_datapg")
+              data_pagamento: getDate("f_datapg"),
             };
             memoryPayload = { ...payload };
           }
 
           if (state.supabaseClient) {
             if (editId) {
-              const { error } = await state.supabaseClient.from(tbl).update(payload).eq("id", editId);
-              if (error) { showToast("Erro ao editar: " + error.message); return; }
-              const idx = state[tab].findIndex((x) => String(x.id) === String(editId));
-              if (idx > -1) state[tab][idx] = { ...state[tab][idx], ...memoryPayload };
+              const { error } = await state.supabaseClient
+                .from(tbl)
+                .update(payload)
+                .eq("id", editId);
+              if (error) {
+                showToast("Erro ao editar: " + error.message);
+                return;
+              }
+              const idx = state[tab].findIndex(
+                (x) => String(x.id) === String(editId),
+              );
+              if (idx > -1)
+                state[tab][idx] = { ...state[tab][idx], ...memoryPayload };
               showToast("✔ Atualizado com sucesso!");
             } else {
-              const { data, error } = await state.supabaseClient.from(tbl).insert([payload]).select();
-              if (error) { showToast("Erro ao gravar: " + error.message); return; }
-              const newR = data && data.length > 0 ? { ...data[0], ...memoryPayload } : { ...memoryPayload, id: Date.now() };
+              const { data, error } = await state.supabaseClient
+                .from(tbl)
+                .insert([payload])
+                .select();
+              if (error) {
+                showToast("Erro ao gravar: " + error.message);
+                return;
+              }
+              const newR =
+                data && data.length > 0
+                  ? { ...data[0], ...memoryPayload }
+                  : { ...memoryPayload, id: Date.now() };
               state[tab].unshift(newR);
               showToast("✔ Novo registro salvo no banco!");
             }
@@ -4384,40 +4918,61 @@
         });
 
         // EVENTOS ABA PARCEIROS
-        ["filterPartnerBusca", "filterPartnerCidade"].forEach((id) => safeAddListener(id, "input", renderPartnersDirectory));
-        ["filterPartnerCategoria", "filterPartnerUF", "filterPartnerRating"].forEach((id) => safeAddListener(id, "change", renderPartnersDirectory));
+        ["filterPartnerBusca", "filterPartnerCidade"].forEach((id) =>
+          safeAddListener(id, "input", renderPartnersDirectory),
+        );
+        [
+          "filterPartnerCategoria",
+          "filterPartnerUF",
+          "filterPartnerRating",
+        ].forEach((id) =>
+          safeAddListener(id, "change", renderPartnersDirectory),
+        );
 
         safeAddListener("btnOpenAddPartner", "click", () => {
           document.getElementById("formAddPartner").reset();
           document.getElementById("p_id").value = "";
-          document.getElementById("modalPartnerTitle").textContent = "Cadastrar Novo Parceiro / Prestador";
-          document.querySelector("#formAddPartner button[type=submit]").textContent = "✔ Salvar Parceiro";
+          document.getElementById("modalPartnerTitle").textContent =
+            "Cadastrar Novo Parceiro / Prestador";
+          document.querySelector(
+            "#formAddPartner button[type=submit]",
+          ).textContent = "✔ Salvar Parceiro";
           document.getElementById("modalAddPartner").classList.remove("hidden");
         });
-        
-        safeAddListener("btnClosePartnerModal", "click", () => document.getElementById("modalAddPartner").classList.add("hidden"));
-        safeAddListener("btnCancelPartnerModal", "click", () => document.getElementById("modalAddPartner").classList.add("hidden"));
+
+        safeAddListener("btnClosePartnerModal", "click", () =>
+          document.getElementById("modalAddPartner").classList.add("hidden"),
+        );
+        safeAddListener("btnCancelPartnerModal", "click", () =>
+          document.getElementById("modalAddPartner").classList.add("hidden"),
+        );
 
         safeAddListener("partnerTableBody", "click", (e) => {
           const btn = e.target.closest(".btn-edit-partner");
           if (!btn) return;
           const id = btn.getAttribute("data-edit-id");
-          const partner = state.parceiros_contatos.find((p) => String(p.id) === String(id));
+          const partner = state.parceiros_contatos.find(
+            (p) => String(p.id) === String(id),
+          );
           if (!partner) return;
-          
+
           document.getElementById("p_id").value = partner.id;
           document.getElementById("p_nome").value = partner.nome || "";
           document.getElementById("p_empresa").value = partner.empresa || "";
-          document.getElementById("p_cat").value = partner.categoria || "Outros";
+          document.getElementById("p_cat").value =
+            partner.categoria || "Outros";
           document.getElementById("p_tel").value = partner.telefone || "";
           document.getElementById("p_ddd").value = partner.ddd || "";
           document.getElementById("p_estado").value = partner.estado || "";
           document.getElementById("p_cidade").value = partner.cidade || "";
           document.getElementById("p_aval").value = partner.avaliacao || "5";
           document.getElementById("p_obs").value = partner.observacoes || "";
-          
-          document.getElementById("modalPartnerTitle").textContent = "✏️ Editar Contato Existente";
-          document.querySelector("#formAddPartner button[type=submit]").textContent = "✔ Atualizar Contato";
+
+          document.getElementById("modalPartnerTitle").textContent =
+            "✏️ Editar Contato Existente";
+          document.querySelector(
+            "#formAddPartner button[type=submit]",
+          ).textContent = "✔ Atualizar Contato";
           document.getElementById("modalAddPartner").classList.remove("hidden");
         });
 
@@ -4426,7 +4981,9 @@
           const editId = document.getElementById("p_id").value;
           const dddInp = document.getElementById("p_ddd").value;
           let estInp = document.getElementById("p_estado").value.toUpperCase();
-          if (!estInp && dddInp) { estInp = inferirEstadoPorDDD(dddInp); }
+          if (!estInp && dddInp) {
+            estInp = inferirEstadoPorDDD(dddInp);
+          }
 
           const payload = {
             nome: document.getElementById("p_nome").value,
@@ -4442,20 +4999,41 @@
 
           if (state.supabaseClient) {
             if (editId) {
-              await state.supabaseClient.from("parceiros_contatos").update(payload).eq("id", editId);
-              const idx = state.parceiros_contatos.findIndex((p) => String(p.id) === String(editId));
-              if (idx > -1) state.parceiros_contatos[idx] = { ...state.parceiros_contatos[idx], ...payload };
+              await state.supabaseClient
+                .from("parceiros_contatos")
+                .update(payload)
+                .eq("id", editId);
+              const idx = state.parceiros_contatos.findIndex(
+                (p) => String(p.id) === String(editId),
+              );
+              if (idx > -1)
+                state.parceiros_contatos[idx] = {
+                  ...state.parceiros_contatos[idx],
+                  ...payload,
+                };
               showToast("✔ Contato atualizado!");
             } else {
-              const { data } = await state.supabaseClient.from("parceiros_contatos").insert([payload]).select();
-              const newRow = data && data.length > 0 ? data[0] : { ...payload, id: Date.now() };
+              const { data } = await state.supabaseClient
+                .from("parceiros_contatos")
+                .insert([payload])
+                .select();
+              const newRow =
+                data && data.length > 0
+                  ? data[0]
+                  : { ...payload, id: Date.now() };
               state.parceiros_contatos.unshift(newRow);
               showToast("✔ Novo contato cadastrado!");
             }
           } else {
             if (editId) {
-              const idx = state.parceiros_contatos.findIndex((p) => String(p.id) === String(editId));
-              if (idx > -1) state.parceiros_contatos[idx] = { ...state.parceiros_contatos[idx], ...payload };
+              const idx = state.parceiros_contatos.findIndex(
+                (p) => String(p.id) === String(editId),
+              );
+              if (idx > -1)
+                state.parceiros_contatos[idx] = {
+                  ...state.parceiros_contatos[idx],
+                  ...payload,
+                };
             } else {
               state.parceiros_contatos.unshift({ ...payload, id: Date.now() });
             }
@@ -4466,8 +5044,13 @@
 
         const getDispatchMessageAndPhone = () => {
           const parceiroInput = document.getElementById("dspParceiro").value;
-          const telefoneParceiro = parceiroInput.includes("|") ? parceiroInput.split("|")[1].trim() : parceiroInput.replace(/\D/g, "");
-          if (!telefoneParceiro || telefoneParceiro.length < 10) { showToast("Erro: Selecione um parceiro válido da lista."); return null; }
+          const telefoneParceiro = parceiroInput.includes("|")
+            ? parceiroInput.split("|")[1].trim()
+            : parceiroInput.replace(/\D/g, "");
+          if (!telefoneParceiro || telefoneParceiro.length < 10) {
+            showToast("Erro: Selecione um parceiro válido da lista.");
+            return null;
+          }
 
           const cliente = document.getElementById("dspNome").value;
           const telCliente = document.getElementById("dspTel").value;
@@ -4483,7 +5066,9 @@
           const maps = document.getElementById("dspMaps").value;
 
           let destinoTxt = destino ? `🏁 *Destino:* ${destino}\n` : "";
-          let previaTxt = previa ? `⏱️ *Prévia Chegada:* ${previa} minutos\n` : "";
+          let previaTxt = previa
+            ? `⏱️ *Prévia Chegada:* ${previa} minutos\n`
+            : "";
           let obsTxt = obs ? `\n📝 *Observações:* ${obs}\n` : "";
           let mapsTxt = maps ? `\n🗺️ *Rota Maps:* ${maps}\n` : "";
 
@@ -4510,7 +5095,9 @@
           ta.select();
           document.execCommand("copy");
           document.body.removeChild(ta);
-          showToast("📋 Mensagem de OS COPIADA! Abra a janela do Nexa Assist e cole (CTRL+V).");
+          showToast(
+            "📋 Mensagem de OS COPIADA! Abra a janela do Nexa Assist e cole (CTRL+V).",
+          );
           document.getElementById("formDispatchWA").reset();
         });
 
@@ -4528,14 +5115,16 @@
             criado_em: "Agora mesmo",
           };
           if (state.supabaseClient) {
-            await state.supabaseClient.from("solicitacoes_site").insert([{
-              nome_cliente: item.nome_cliente,
-              telefone_whatsapp: item.telefone_whatsapp,
-              veiculo_modelo: item.veiculo_modelo,
-              local_origem: item.local_origem,
-              local_destino: item.local_destino,
-              tipo_ocorrencia: item.tipo_ocorrencia,
-            }]);
+            await state.supabaseClient.from("solicitacoes_site").insert([
+              {
+                nome_cliente: item.nome_cliente,
+                telefone_whatsapp: item.telefone_whatsapp,
+                veiculo_modelo: item.veiculo_modelo,
+                local_origem: item.local_origem,
+                local_destino: item.local_destino,
+                tipo_ocorrencia: item.tipo_ocorrencia,
+              },
+            ]);
           }
           state.siteQueue.unshift(item);
           renderSiteQueue();
@@ -4558,25 +5147,40 @@
         safeAddListener("btnSalvarParametros", "click", async () => {
           const payload = {
             imposto_das: Number(document.getElementById("cfg_das")?.value) || 0,
-            taxa_escritorio: Number(document.getElementById("cfg_escritorio")?.value) || 0,
-            faturamento_medio: Number(document.getElementById("cfg_fat_medio")?.value) || 0,
-            valor_guia_das: Number(document.getElementById("cfg_guia_das")?.value) || 0,
-            custo_escritorio_fixo: Number(document.getElementById("cfg_custo_adm_fixo")?.value) || 0,
-            imposto_colab: Number(document.getElementById("cfg_colab")?.value) || 0,
-            margem_lucro: Number(document.getElementById("cfg_lucro")?.value) || 0,
-            diesel_preco: Number(document.getElementById("cfg_diesel")?.value) || 0,
+            taxa_escritorio:
+              Number(document.getElementById("cfg_escritorio")?.value) || 0,
+            faturamento_medio:
+              Number(document.getElementById("cfg_fat_medio")?.value) || 0,
+            valor_guia_das:
+              Number(document.getElementById("cfg_guia_das")?.value) || 0,
+            custo_escritorio_fixo:
+              Number(document.getElementById("cfg_custo_adm_fixo")?.value) || 0,
+            imposto_colab:
+              Number(document.getElementById("cfg_colab")?.value) || 0,
+            margem_lucro:
+              Number(document.getElementById("cfg_lucro")?.value) || 0,
+            diesel_preco:
+              Number(document.getElementById("cfg_diesel")?.value) || 0,
             diesel_kml: Number(document.getElementById("cfg_kml")?.value) || 1,
-            folha_encargos: Number(document.getElementById("cfg_folha")?.value) || 0,
-            custos_base_caminhao: Number(document.getElementById("cfg_base")?.value) || 0,
-            manutencao_variavel: Number(document.getElementById("cfg_manu")?.value) || 0,
-            km_medio_mensal: Number(document.getElementById("cfg_volume")?.value) || 1,
-            custo_km: Number(document.getElementById("cfg_custokm")?.value) || 0,
+            folha_encargos:
+              Number(document.getElementById("cfg_folha")?.value) || 0,
+            custos_base_caminhao:
+              Number(document.getElementById("cfg_base")?.value) || 0,
+            manutencao_variavel:
+              Number(document.getElementById("cfg_manu")?.value) || 0,
+            km_medio_mensal:
+              Number(document.getElementById("cfg_volume")?.value) || 1,
+            custo_km:
+              Number(document.getElementById("cfg_custokm")?.value) || 0,
           };
 
           Object.assign(state.parametros, payload);
           if (state.supabaseClient) {
             try {
-              const { error } = await state.supabaseClient.from("configuracoes_financeiras").update(payload).eq("id", 1);
+              const { error } = await state.supabaseClient
+                .from("configuracoes_financeiras")
+                .update(payload)
+                .eq("id", 1);
               if (error) throw error;
               showToast("✔ Parâmetros guardados no Supabase!");
             } catch (err) {
@@ -4588,15 +5192,22 @@
           atualizarCalculadoraParceiros();
         });
 
-        safeAddListener("btnOpenSupabaseModal", "click", () => document.getElementById("modalSupabase").classList.remove("hidden"));
-        safeAddListener("btnCloseSupabaseModal", "click", () => document.getElementById("modalSupabase").classList.add("hidden"));
-        safeAddListener("btnCancelSupabase", "click", () => document.getElementById("modalSupabase").classList.add("hidden"));
-        
+        safeAddListener("btnOpenSupabaseModal", "click", () =>
+          document.getElementById("modalSupabase").classList.remove("hidden"),
+        );
+        safeAddListener("btnCloseSupabaseModal", "click", () =>
+          document.getElementById("modalSupabase").classList.add("hidden"),
+        );
+        safeAddListener("btnCancelSupabase", "click", () =>
+          document.getElementById("modalSupabase").classList.add("hidden"),
+        );
+
         safeAddListener("btnDisconnectSupabase", "click", () => {
           state.supabaseClient = null;
           state.isConnected = false;
           document.getElementById("connectionBadge").textContent = "Modo Local";
-          document.getElementById("btnConnectLabel").textContent = "Conectar Supabase";
+          document.getElementById("btnConnectLabel").textContent =
+            "Conectar Supabase";
           document.getElementById("modalSupabase").classList.add("hidden");
           showToast("Modo Demonstração Local ativo.");
         });
@@ -4604,36 +5215,86 @@
         const authOverlay = document.getElementById("authOverlay");
         const authAlertBox = document.getElementById("authAlertBox");
         const formLoginAuth = document.getElementById("formLoginAuth");
-        const formForgotPassword = document.getElementById("formForgotPassword");
-        const formResetNewPassword = document.getElementById("formResetNewPassword");
+        const formForgotPassword =
+          document.getElementById("formForgotPassword");
+        const formResetNewPassword = document.getElementById(
+          "formResetNewPassword",
+        );
 
         function showAuthAlert(message, type) {
           if (!authAlertBox) return;
-          authAlertBox.classList.remove("hidden", "bg-emerald-950/80", "text-emerald-300", "border-emerald-500/40", "bg-rose-950/80", "text-rose-300", "border-rose-500/40", "bg-amber-950/80", "text-amber-300", "border-amber-500/40");
-          if (type === "success") authAlertBox.classList.add("bg-emerald-950/80", "text-emerald-300", "border-emerald-500/40");
-          else if (type === "error") authAlertBox.classList.add("bg-rose-950/80", "text-rose-300", "border-rose-500/40");
-          else authAlertBox.classList.add("bg-amber-950/80", "text-amber-300", "border-amber-500/40");
+          authAlertBox.classList.remove(
+            "hidden",
+            "bg-emerald-950/80",
+            "text-emerald-300",
+            "border-emerald-500/40",
+            "bg-rose-950/80",
+            "text-rose-300",
+            "border-rose-500/40",
+            "bg-amber-950/80",
+            "text-amber-300",
+            "border-amber-500/40",
+          );
+          if (type === "success")
+            authAlertBox.classList.add(
+              "bg-emerald-950/80",
+              "text-emerald-300",
+              "border-emerald-500/40",
+            );
+          else if (type === "error")
+            authAlertBox.classList.add(
+              "bg-rose-950/80",
+              "text-rose-300",
+              "border-rose-500/40",
+            );
+          else
+            authAlertBox.classList.add(
+              "bg-amber-950/80",
+              "text-amber-300",
+              "border-amber-500/40",
+            );
           authAlertBox.textContent = message;
         }
 
         safeAddListener("btnTogglePassword", "click", () => {
-          const pwdInput = document.getElementById("loginPassword"), eyeIcon = document.getElementById("eyeIconLogin"), eyeText = document.getElementById("eyeTextLogin");
-          if (pwdInput.type === "password") { pwdInput.type = "text"; eyeIcon.textContent = "🙈"; eyeText.textContent = "Ocultar"; } 
-          else { pwdInput.type = "password"; eyeIcon.textContent = "👁️"; eyeText.textContent = "Mostrar"; }
+          const pwdInput = document.getElementById("loginPassword"),
+            eyeIcon = document.getElementById("eyeIconLogin"),
+            eyeText = document.getElementById("eyeTextLogin");
+          if (pwdInput.type === "password") {
+            pwdInput.type = "text";
+            eyeIcon.textContent = "🙈";
+            eyeText.textContent = "Ocultar";
+          } else {
+            pwdInput.type = "password";
+            eyeIcon.textContent = "👁️";
+            eyeText.textContent = "Mostrar";
+          }
           pwdInput.focus();
         });
 
         safeAddListener("btnToggleResetPassword", "click", () => {
-          const pwdInput = document.getElementById("newResetPassword"), eyeIcon = document.getElementById("eyeIconReset"), eyeText = document.getElementById("eyeTextReset");
-          if (pwdInput.type === "password") { pwdInput.type = "text"; eyeIcon.textContent = "🙈"; eyeText.textContent = "Ocultar"; } 
-          else { pwdInput.type = "password"; eyeIcon.textContent = "👁️"; eyeText.textContent = "Mostrar"; }
+          const pwdInput = document.getElementById("newResetPassword"),
+            eyeIcon = document.getElementById("eyeIconReset"),
+            eyeText = document.getElementById("eyeTextReset");
+          if (pwdInput.type === "password") {
+            pwdInput.type = "text";
+            eyeIcon.textContent = "🙈";
+            eyeText.textContent = "Ocultar";
+          } else {
+            pwdInput.type = "password";
+            eyeIcon.textContent = "👁️";
+            eyeText.textContent = "Mostrar";
+          }
           pwdInput.focus();
         });
 
         safeAddListener("btnShowForgotBox", "click", () => {
           authAlertBox.classList.add("hidden");
-          const currentEmail = document.getElementById("loginEmail").value.trim();
-          if (currentEmail) document.getElementById("forgotEmail").value = currentEmail;
+          const currentEmail = document
+            .getElementById("loginEmail")
+            .value.trim();
+          if (currentEmail)
+            document.getElementById("forgotEmail").value = currentEmail;
           formLoginAuth.classList.add("hidden");
           formResetNewPassword.classList.add("hidden");
           formForgotPassword.classList.remove("hidden");
@@ -4653,29 +5314,46 @@
           formLoginAuth.classList.remove("hidden");
         });
 
-        safeAddListener("btnOpenSupabaseFromLogin", "click", () => document.getElementById("modalSupabase").classList.remove("hidden"));
+        safeAddListener("btnOpenSupabaseFromLogin", "click", () =>
+          document.getElementById("modalSupabase").classList.remove("hidden"),
+        );
 
         safeAddListener("formLoginAuth", "submit", async (e) => {
           e.preventDefault();
           authAlertBox.classList.add("hidden");
-          const email = document.getElementById("loginEmail").value.trim(), password = document.getElementById("loginPassword").value;
-          if (!email || !password) return showAuthAlert("Preencha o e-mail e a senha.", "error");
+          const email = document.getElementById("loginEmail").value.trim(),
+            password = document.getElementById("loginPassword").value;
+          if (!email || !password)
+            return showAuthAlert("Preencha o e-mail e a senha.", "error");
 
           if (state.supabaseClient && state.supabaseClient.auth) {
             try {
-              const { error } = await state.supabaseClient.auth.signInWithPassword({ email, password });
-              if (error) return showAuthAlert("Falha na autenticação: " + error.message, "error");
-              document.getElementById("loggedUserLabel").textContent = "Sair / Bloquear";
+              const { error } =
+                await state.supabaseClient.auth.signInWithPassword({
+                  email,
+                  password,
+                });
+              if (error)
+                return showAuthAlert(
+                  "Falha na autenticação: " + error.message,
+                  "error",
+                );
+              document.getElementById("loggedUserLabel").textContent =
+                "Sair / Bloquear";
               authOverlay.classList.add("hidden");
               showToast("Acesso liberado! Baixando histórico completo...");
               await baixarHistoricoCompleto();
               showToast("Todos os dados foram sincronizados com sucesso!");
               return;
             } catch (err) {
-              return showAuthAlert("Erro de conexão ao banco de dados.", "error");
+              return showAuthAlert(
+                "Erro de conexão ao banco de dados.",
+                "error",
+              );
             }
           }
-          document.getElementById("loggedUserLabel").textContent = "Sair / Bloquear";
+          document.getElementById("loggedUserLabel").textContent =
+            "Sair / Bloquear";
           authOverlay.classList.add("hidden");
           showToast("Modo de Demonstração Local ativo!");
         });
@@ -4687,9 +5365,14 @@
           if (!email) return showAuthAlert("Informe o seu e-mail.", "error");
           if (state.supabaseClient && state.supabaseClient.auth) {
             try {
-              const redirectUrl = window.location.origin + window.location.pathname;
-              const { error } = await state.supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
-              if (error) return showAuthAlert("Erro: " + error.message, "error");
+              const redirectUrl =
+                window.location.origin + window.location.pathname;
+              const { error } =
+                await state.supabaseClient.auth.resetPasswordForEmail(email, {
+                  redirectTo: redirectUrl,
+                });
+              if (error)
+                return showAuthAlert("Erro: " + error.message, "error");
               showAuthAlert("✔ Link enviado para " + email + "!", "success");
             } catch (err) {
               showAuthAlert("Erro ao solicitar.", "error");
@@ -4700,10 +5383,17 @@
         safeAddListener("formResetNewPassword", "submit", async (e) => {
           e.preventDefault();
           const newPassword = document.getElementById("newResetPassword").value;
-          if (!newPassword || newPassword.length < 6) return showAuthAlert("Mínimo de 6 caracteres.", "error");
+          if (!newPassword || newPassword.length < 6)
+            return showAuthAlert("Mínimo de 6 caracteres.", "error");
           if (state.supabaseClient && state.supabaseClient.auth) {
-            const { error } = await state.supabaseClient.auth.updateUser({ password: newPassword });
-            if (error) return showAuthAlert("Erro ao atualizar: " + error.message, "error");
+            const { error } = await state.supabaseClient.auth.updateUser({
+              password: newPassword,
+            });
+            if (error)
+              return showAuthAlert(
+                "Erro ao atualizar: " + error.message,
+                "error",
+              );
           }
           document.getElementById("loginPassword").value = newPassword;
           formResetNewPassword.classList.add("hidden");
@@ -4713,7 +5403,9 @@
 
         safeAddListener("btnLogout", "click", async () => {
           if (state.supabaseClient && state.supabaseClient.auth) {
-            try { await state.supabaseClient.auth.signOut(); } catch (e) {}
+            try {
+              await state.supabaseClient.auth.signOut();
+            } catch (e) {}
           }
           authAlertBox.classList.add("hidden");
           formForgotPassword.classList.add("hidden");
@@ -4725,25 +5417,34 @@
 
         safeAddListener("formSupabaseConfig", "submit", async (e) => {
           e.preventDefault();
-          const url = document.getElementById("inputSupabaseUrl").value.trim(), key = document.getElementById("inputSupabaseKey").value.trim();
+          const url = document.getElementById("inputSupabaseUrl").value.trim(),
+            key = document.getElementById("inputSupabaseKey").value.trim();
           if (!url || !key) return;
           try {
             if (window.supabase && window.supabase.createClient) {
               state.supabaseClient = window.supabase.createClient(url, key);
-              if (state.supabaseClient.auth && state.supabaseClient.auth.onAuthStateChange) {
+              if (
+                state.supabaseClient.auth &&
+                state.supabaseClient.auth.onAuthStateChange
+              ) {
                 state.supabaseClient.auth.onAuthStateChange((event) => {
                   if (event === "PASSWORD_RECOVERY") {
                     authOverlay.classList.remove("hidden");
                     formLoginAuth.classList.add("hidden");
                     formForgotPassword.classList.add("hidden");
                     formResetNewPassword.classList.remove("hidden");
-                    showAuthAlert("Link validado! Digite sua nova senha.", "success");
+                    showAuthAlert(
+                      "Link validado! Digite sua nova senha.",
+                      "success",
+                    );
                   }
                 });
               }
               state.isConnected = true;
-              document.getElementById("connectionBadge").textContent = "🟢 Conectado ao Supabase";
-              document.getElementById("btnConnectLabel").textContent = "Supabase Conectado";
+              document.getElementById("connectionBadge").textContent =
+                "🟢 Conectado ao Supabase";
+              document.getElementById("btnConnectLabel").textContent =
+                "Supabase Conectado";
               document.getElementById("modalSupabase").classList.add("hidden");
               showToast("Conectado! Faça o login.");
             }
@@ -4753,23 +5454,35 @@
         });
 
         const FIXO_SUPABASE_URL = "https://ilajjowksgwrkvidnaiz.supabase.co";
-        const FIXO_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsYWpqb3drc2d3cmt2aWRuYWl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3NzMwMjIsImV4cCI6MjEwOTM0OTAyMn0.kITexL0aTd5O_QYQVry0FLtonFJtUFPm7rpFaWr8q4k";
+        const FIXO_SUPABASE_KEY =
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsYWpqb3drc2d3cmt2aWRuYWl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3NzMwMjIsImV4cCI6MjEwOTM0OTAyMn0.kITexL0aTd5O_QYQVry0FLtonFJtUFPm7rpFaWr8q4k";
 
         if (FIXO_SUPABASE_URL.startsWith("http")) {
-          state.supabaseClient = window.supabase.createClient(FIXO_SUPABASE_URL, FIXO_SUPABASE_KEY);
+          state.supabaseClient = window.supabase.createClient(
+            FIXO_SUPABASE_URL,
+            FIXO_SUPABASE_KEY,
+          );
           state.isConnected = true;
-          document.getElementById("connectionBadge").textContent = "🟢 Conectado ao Supabase";
-          document.getElementById("btnOpenSupabaseModal").classList.add("hidden");
+          document.getElementById("connectionBadge").textContent =
+            "🟢 Conectado ao Supabase";
+          document
+            .getElementById("btnOpenSupabaseModal")
+            .classList.add("hidden");
 
           if (state.supabaseClient.auth) {
-            state.supabaseClient.auth.getSession().then(({ data: { session } }) => {
-              if (session) {
-                document.getElementById("loggedUserLabel").textContent = "Sair / Bloquear";
-                document.getElementById("authOverlay").classList.add("hidden");
-                showToast("Sessão recuperada! Baixando histórico...");
-                baixarHistoricoCompleto();
-              }
-            });
+            state.supabaseClient.auth
+              .getSession()
+              .then(({ data: { session } }) => {
+                if (session) {
+                  document.getElementById("loggedUserLabel").textContent =
+                    "Sair / Bloquear";
+                  document
+                    .getElementById("authOverlay")
+                    .classList.add("hidden");
+                  showToast("Sessão recuperada! Baixando histórico...");
+                  baixarHistoricoCompleto();
+                }
+              });
 
             state.supabaseClient.auth.onAuthStateChange((event) => {
               if (event === "PASSWORD_RECOVERY") {
