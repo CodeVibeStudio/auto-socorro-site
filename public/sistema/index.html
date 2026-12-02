@@ -497,6 +497,8 @@
               class="bg-slate-800 border border-slate-600 text-white text-xs rounded-lg px-3 py-2 font-semibold cursor-pointer"
             >
               <option value="all">Acumulado Geral</option>
+              <option value="2028">2028</option>
+              <option value="2027">2027</option>
               <option value="2026" selected>2026</option>
               <option value="2025">2025</option>
               <option value="2024">2024</option>
@@ -678,8 +680,8 @@
               <h3 class="text-sm font-bold text-slate-800">
                 Declaração Anual de Faturamento (Empresas MEI)
               </h3>
-              <p class="text-[10px] text-slate-500">
-                Divisão e acompanhamento do teto limite (Base R$ 81.000/ano)
+              <p id="dashMeiLimiteSub" class="text-[10px] text-slate-500">
+                Divisão e acompanhamento do teto limite (Base R$ 81.000,00/ano)
               </p>
             </div>
             <span
@@ -1429,6 +1431,8 @@
                 onchange="renderMeiControlPanel(state.activeTab)"
                 class="bg-slate-900 text-white text-xs font-bold rounded-lg px-3 py-1.5 cursor-pointer border border-slate-700"
               >
+                <option value="2028">Ano-Base: 2028</option>
+                <option value="2027">Ano-Base: 2027</option>
                 <option value="2026" selected>Ano-Base: 2026</option>
                 <option value="2025">Ano-Base: 2025</option>
                 <option value="2024">Ano-Base: 2024</option>
@@ -1491,8 +1495,10 @@
               id="meiSaldoCard"
               class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"
             >
-              <span class="text-[10px] font-bold uppercase text-slate-600 block"
-                >Saldo Restante (Teto R$ 81k)</span
+              <span
+                id="meiSaldoTitle"
+                class="text-[10px] font-bold uppercase text-slate-600 block"
+                >Saldo Restante (Teto MEI)</span
               >
               <p
                 id="meiValSaldo"
@@ -1513,7 +1519,7 @@
             <div
               class="flex items-center justify-between text-[11px] font-bold"
             >
-              <span class="text-slate-600"
+              <span id="meiLimitBarTitle" class="text-slate-600"
                 >Uso do Limite Anual MEI (R$ 81.000,00)</span
               >
               <span id="meiProgressLabel" class="text-slate-900">0,0%</span>
@@ -1529,10 +1535,13 @@
             </div>
           </div>
 
-          <!-- CONTROLE MENSAL (LIMITE REFERÊNCIA R$ 6.750,00 / MÊS) -->
+          <!-- CONTROLE MENSAL (LIMITE REFERÊNCIA DINÂMICO) -->
           <div class="pt-2 border-t border-slate-100 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[10px] font-extrabold uppercase text-slate-600">
+              <span
+                id="meiMonthlyRefTitle"
+                class="text-[10px] font-extrabold uppercase text-slate-600"
+              >
                 Acompanhamento Mensal (Referência MEI: R$ 6.750,00/mês)
               </span>
               <span
@@ -2353,6 +2362,7 @@
           manutencao_variavel: 1500, // Manutenção mensal estimada
           km_medio_mensal: 8000, // Volume para rateio do custo fixo
           custo_km: 2.15, // Valor dinâmico (calculado pelo sistema)
+          limite_anual_mei: 81000, // Teto anual MEI configurável (2026/2027/2028)
         },
       };
 
@@ -2886,7 +2896,10 @@
         if (meiBody) {
           const totF = mfReboque + mfTaxi;
           const totS = msReboque + msTaxi;
-          const limite = 81000;
+          const limite = Number(state.parametros.limite_anual_mei) || 81000;
+          const subLim = document.getElementById("dashMeiLimiteSub");
+          if (subLim)
+            subLim.textContent = `Divisão e acompanhamento do teto limite (Base ${formatBRL(limite)}/ano)`;
           const statusBadge = (t) => {
             if (period === "all")
               return `<span class="text-slate-400 font-medium">N/A (Multi-ano)</span>`;
@@ -3068,6 +3081,21 @@
             <input id="cfg_volume" type="number" step="1" value="${p.km_medio_mensal}" class="cfg-calc w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
           </div>
           <input type="hidden" id="cfg_custokm" value="${p.custo_km}">
+
+          <div class="col-span-full mt-4 mb-2 border-b border-slate-200 pb-2 flex justify-between items-end">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">3. Limite de Faturamento Anual MEI (Fábio e Silvia)</h3>
+              <p class="text-[10px] text-slate-500 mt-0.5">Atualize aqui quando entrar em vigor o novo teto anual do MEI (2027/2028).</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] uppercase font-bold text-blue-600 block">Referência Mensal (÷ 12)</span>
+              <span id="display_mei_mensal" class="text-lg font-extrabold text-blue-700">${formatBRL((Number(p.limite_anual_mei) || 81000) / 12)}</span>
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-blue-900 mb-1">Teto Anual MEI (R$)</label>
+            <input id="cfg_limite_mei" type="number" step="0.01" value="${Number(p.limite_anual_mei) || 81000}" class="cfg-calc w-full px-3 py-2 text-sm font-extrabold rounded-lg bg-blue-50 border border-blue-300 text-blue-950 focus:border-blue-600">
+          </div>
         `;
 
         // Motor de cálculo dinâmico: Atualiza o Custo/KM e o Preço de Venda ao digitar qualquer valor
@@ -3119,6 +3147,13 @@
 
           const displayPreco = document.getElementById("display_precokm");
           if (displayPreco) displayPreco.textContent = formatBRL(precoVendaKm);
+
+          const limMei =
+            Number(document.getElementById("cfg_limite_mei")?.value) || 81000;
+          const displayMeiMensal =
+            document.getElementById("display_mei_mensal");
+          if (displayMeiMensal)
+            displayMeiMensal.textContent = formatBRL(limMei / 12);
         };
 
         document.querySelectorAll(".cfg-calc").forEach((inp) => {
@@ -3850,8 +3885,8 @@
         }
         panel.classList.remove("hidden");
 
-        const LIMITE_ANUAL = 81000;
-        const LIMITE_MENSAL = 6750;
+        const LIMITE_ANUAL = Number(state.parametros.limite_anual_mei) || 81000;
+        const LIMITE_MENSAL = LIMITE_ANUAL / 12;
         const year = document.getElementById("meiYearSelect")?.value || "2026";
         const titular = tab === "mei_fabio" ? "MEI Fábio" : "MEI Silvia";
 
@@ -3905,6 +3940,18 @@
           formatBRL(saldoAnual);
         document.getElementById("meiValMedia").textContent =
           `Média/mês (12m): ${formatBRL(mediaMensal)}`;
+        if (document.getElementById("meiSaldoTitle")) {
+          document.getElementById("meiSaldoTitle").textContent =
+            `Saldo Restante (Teto ${formatBRL(LIMITE_ANUAL)})`;
+        }
+        if (document.getElementById("meiLimitBarTitle")) {
+          document.getElementById("meiLimitBarTitle").textContent =
+            `Uso do Limite Anual MEI (${formatBRL(LIMITE_ANUAL)})`;
+        }
+        if (document.getElementById("meiMonthlyRefTitle")) {
+          document.getElementById("meiMonthlyRefTitle").textContent =
+            `Acompanhamento Mensal (Referência MEI: ${formatBRL(LIMITE_MENSAL)}/mês)`;
+        }
 
         // Alerta e barra do Limite Anual
         const badge = document.getElementById("meiAnnualAlertBadge");
@@ -3968,7 +4015,7 @@
               : val > 0
                 ? "bg-slate-50 border-slate-200 text-slate-800"
                 : "bg-white border-slate-100 text-slate-400";
-            return `<div class="p-1.5 rounded-lg border text-center ${cls}" title="${nomesMeses[idx]}/${year}: ${formatBRL(val)}${estourou ? " (Acima da média mensal de R$ 6.750,00)" : ""}">
+            return `<div class="p-1.5 rounded-lg border text-center ${cls}" title="${nomesMeses[idx]}/${year}: ${formatBRL(val)}${estourou ? ` (Acima da média mensal de ${formatBRL(LIMITE_MENSAL)})` : ""}">
               <span class="text-[9px] font-bold uppercase block">${nomesMeses[idx]}${estourou ? " ⚠️" : ""}</span>
               <span class="text-[10px] font-extrabold block truncate">${val > 0 ? formatBRL(val) : "-"}</span>
             </div>`;
@@ -3978,11 +4025,10 @@
         const monthlyAlert = document.getElementById("meiMonthlyAlertText");
         if (mesesAcima > 0) {
           monthlyAlert.className = "text-[11px] font-bold text-rose-700";
-          monthlyAlert.textContent = `⚠️ ${mesesAcima} mês(es) acima da referência de R$ 6.750,00`;
+          monthlyAlert.textContent = `⚠️ ${mesesAcima} mês(es) acima da referência de ${formatBRL(LIMITE_MENSAL)}`;
         } else {
           monthlyAlert.className = "text-[11px] font-bold text-emerald-700";
-          monthlyAlert.textContent =
-            "✅ Todos os meses dentro da referência mensal (R$ 6.750,00)";
+          monthlyAlert.textContent = `✅ Todos os meses dentro da referência mensal (${formatBRL(LIMITE_MENSAL)})`;
         }
       }
 
@@ -4311,6 +4357,10 @@
             custo_escritorio_fixo:
               cfg.custo_escritorio_fixo ??
               state.parametros.custo_escritorio_fixo,
+            limite_anual_mei:
+              Number(cfg.limite_anual_mei) ||
+              state.parametros.limite_anual_mei ||
+              81000,
           };
         }
 
@@ -5469,6 +5519,8 @@
               Number(document.getElementById("cfg_volume")?.value) || 1,
             custo_km:
               Number(document.getElementById("cfg_custokm")?.value) || 0,
+            limite_anual_mei:
+              Number(document.getElementById("cfg_limite_mei")?.value) || 81000,
           };
 
           Object.assign(state.parametros, payload);
