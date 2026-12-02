@@ -1398,6 +1398,155 @@
           </div>
         </div>
 
+        <!-- PAINEL DE CONTROLE MEI & DECLARAÇÃO ANUAL (EXIBIDO APENAS EM MEI FÁBIO E MEI SILVIA) -->
+        <div
+          id="meiControlPanel"
+          class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3"
+          >
+            <div>
+              <span
+                class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600"
+              >
+                Controle Fiscal • Declaração Anual da Receita (DASN-SIMEI)
+              </span>
+              <h3
+                id="meiPanelTitle"
+                class="text-sm font-extrabold text-slate-900 mt-0.5"
+              >
+                Faturamento Bruto do Ano — MEI
+              </h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span
+                id="meiAnnualAlertBadge"
+                class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border"
+              ></span>
+              <select
+                id="meiYearSelect"
+                onchange="renderMeiControlPanel(state.activeTab)"
+                class="bg-slate-900 text-white text-xs font-bold rounded-lg px-3 py-1.5 cursor-pointer border border-slate-700"
+              >
+                <option value="2026" selected>Ano-Base: 2026</option>
+                <option value="2025">Ano-Base: 2025</option>
+                <option value="2024">Ano-Base: 2024</option>
+                <option value="2023">Ano-Base: 2023</option>
+                <option value="2022">Ano-Base: 2022</option>
+                <option value="2021">Ano-Base: 2021</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CARDS PRINCIPAIS DA DECLARAÇÃO ANUAL -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-slate-900 text-white">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block"
+                >Faturamento Bruto do Ano</span
+              >
+              <p
+                id="meiValTotal"
+                class="text-lg font-extrabold text-emerald-400 mt-1"
+              >
+                R$ 0,00
+              </p>
+              <span id="meiValTotalSub" class="text-[10px] text-slate-400"
+                >0 notas ativas</span
+              >
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <span class="text-[10px] font-bold uppercase text-blue-800 block"
+                >Faturamento Reboque</span
+              >
+              <p
+                id="meiValReboque"
+                class="text-lg font-extrabold text-blue-700 mt-1"
+              >
+                R$ 0,00
+              </p>
+              <span
+                id="meiValReboquePct"
+                class="text-[10px] text-blue-600 font-semibold"
+                >0% do ano</span
+              >
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <span class="text-[10px] font-bold uppercase text-amber-800 block"
+                >Faturamento Táxi</span
+              >
+              <p
+                id="meiValTaxi"
+                class="text-lg font-extrabold text-amber-700 mt-1"
+              >
+                R$ 0,00
+              </p>
+              <span
+                id="meiValTaxiPct"
+                class="text-[10px] text-amber-600 font-semibold"
+                >0% do ano</span
+              >
+            </div>
+            <div
+              id="meiSaldoCard"
+              class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"
+            >
+              <span class="text-[10px] font-bold uppercase text-slate-600 block"
+                >Saldo Restante (Teto R$ 81k)</span
+              >
+              <p
+                id="meiValSaldo"
+                class="text-lg font-extrabold text-emerald-700 mt-1"
+              >
+                R$ 81.000,00
+              </p>
+              <span
+                id="meiValMedia"
+                class="text-[10px] text-slate-600 font-semibold"
+                >Média/mês: R$ 0,00</span
+              >
+            </div>
+          </div>
+
+          <!-- BARRA DE PROGRESSO DO TETO ANUAL -->
+          <div class="space-y-1.5">
+            <div
+              class="flex items-center justify-between text-[11px] font-bold"
+            >
+              <span class="text-slate-600"
+                >Uso do Limite Anual MEI (R$ 81.000,00)</span
+              >
+              <span id="meiProgressLabel" class="text-slate-900">0,0%</span>
+            </div>
+            <div
+              class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200"
+            >
+              <div
+                id="meiProgressBar"
+                class="h-full bg-emerald-500 transition-all duration-300"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- CONTROLE MENSAL (LIMITE REFERÊNCIA R$ 6.750,00 / MÊS) -->
+          <div class="pt-2 border-t border-slate-100 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase text-slate-600">
+                Acompanhamento Mensal (Referência MEI: R$ 6.750,00/mês)
+              </span>
+              <span
+                id="meiMonthlyAlertText"
+                class="text-[11px] font-bold"
+              ></span>
+            </div>
+            <div
+              id="meiMonthlyGrid"
+              class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-1.5"
+            ></div>
+          </div>
+        </div>
+
         <!-- TABLE CONTAINER -->
         <div
           class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
@@ -3686,6 +3835,154 @@
             (box4?.classList.contains("hidden") ? 0 : 1) +
             (box5?.classList.contains("hidden") ? 0 : 1);
           grid.className = `grid grid-cols-2 lg:grid-cols-${visCount} gap-3`;
+        }
+
+        renderMeiControlPanel(tab);
+      }
+
+      function renderMeiControlPanel(tab) {
+        const panel = document.getElementById("meiControlPanel");
+        if (!panel) return;
+
+        if (tab !== "mei_fabio" && tab !== "mei_silvia") {
+          panel.classList.add("hidden");
+          return;
+        }
+        panel.classList.remove("hidden");
+
+        const LIMITE_ANUAL = 81000;
+        const LIMITE_MENSAL = 6750;
+        const year = document.getElementById("meiYearSelect")?.value || "2026";
+        const titular = tab === "mei_fabio" ? "MEI Fábio" : "MEI Silvia";
+
+        const registrosAno = (state[tab] || []).filter((r) => {
+          const st = String(r.status_pagamento || "")
+            .toLowerCase()
+            .trim();
+          if (st === "cancelada") return false;
+          return (
+            r.data_servico && String(r.data_servico).substring(0, 4) === year
+          );
+        });
+
+        let totReboque = 0;
+        let totTaxi = 0;
+        const meses = Array(12).fill(0);
+
+        registrosAno.forEach((r) => {
+          const v = Number(r.valor) || 0;
+          const cat = String(r.categoria_reboque_taxi || "").toLowerCase();
+          if (cat.includes("táxi") || cat.includes("taxi")) totTaxi += v;
+          else totReboque += v;
+
+          if (r.data_servico && r.data_servico.length >= 7) {
+            const m = parseInt(r.data_servico.substring(5, 7), 10) - 1;
+            if (m >= 0 && m <= 11) meses[m] += v;
+          }
+        });
+
+        const totAnual = totReboque + totTaxi;
+        const saldoAnual = LIMITE_ANUAL - totAnual;
+        const percAnual = (totAnual / LIMITE_ANUAL) * 100;
+        const pctReb = totAnual > 0 ? (totReboque / totAnual) * 100 : 0;
+        const pctTax = totAnual > 0 ? (totTaxi / totAnual) * 100 : 0;
+        const mediaMensal = totAnual / 12;
+
+        document.getElementById("meiPanelTitle").textContent =
+          `Faturamento Bruto ${year} — ${titular}`;
+        document.getElementById("meiValTotal").textContent =
+          formatBRL(totAnual);
+        document.getElementById("meiValTotalSub").textContent =
+          `${registrosAno.length} notas ativas (excl. canceladas)`;
+        document.getElementById("meiValReboque").textContent =
+          formatBRL(totReboque);
+        document.getElementById("meiValReboquePct").textContent =
+          `${pctReb.toFixed(1)}% do total`;
+        document.getElementById("meiValTaxi").textContent = formatBRL(totTaxi);
+        document.getElementById("meiValTaxiPct").textContent =
+          `${pctTax.toFixed(1)}% do total`;
+        document.getElementById("meiValSaldo").textContent =
+          formatBRL(saldoAnual);
+        document.getElementById("meiValMedia").textContent =
+          `Média/mês (12m): ${formatBRL(mediaMensal)}`;
+
+        // Alerta e barra do Limite Anual
+        const badge = document.getElementById("meiAnnualAlertBadge");
+        const bar = document.getElementById("meiProgressBar");
+        const saldoCard = document.getElementById("meiSaldoCard");
+        const valSaldoEl = document.getElementById("meiValSaldo");
+
+        document.getElementById("meiProgressLabel").textContent =
+          `${percAnual.toFixed(1)}% utilizado`;
+        bar.style.width = `${Math.min(percAnual, 100).toFixed(1)}%`;
+
+        if (percAnual >= 100) {
+          badge.className =
+            "px-2.5 py-1 rounded-full text-[11px] font-extrabold border bg-rose-100 text-rose-800 border-rose-300";
+          badge.textContent = "🚨 TETO ANUAL ULTRAPASSADO";
+          bar.className = "h-full bg-rose-600 transition-all duration-300";
+          saldoCard.className =
+            "p-3 rounded-xl bg-rose-50 border border-rose-300";
+          valSaldoEl.className = "text-lg font-extrabold text-rose-700 mt-1";
+        } else if (percAnual >= 80) {
+          badge.className =
+            "px-2.5 py-1 rounded-full text-[11px] font-extrabold border bg-amber-100 text-amber-800 border-amber-300";
+          badge.textContent = `⚠️ ATENÇÃO: ${percAnual.toFixed(1)}% DO TETO`;
+          bar.className = "h-full bg-amber-500 transition-all duration-300";
+          saldoCard.className =
+            "p-3 rounded-xl bg-amber-50 border border-amber-300";
+          valSaldoEl.className = "text-lg font-extrabold text-amber-700 mt-1";
+        } else {
+          badge.className =
+            "px-2.5 py-1 rounded-full text-[11px] font-extrabold border bg-emerald-100 text-emerald-800 border-emerald-300";
+          badge.textContent = `✅ DENTRO DO LIMITE (${percAnual.toFixed(1)}%)`;
+          bar.className = "h-full bg-emerald-500 transition-all duration-300";
+          saldoCard.className =
+            "p-3 rounded-xl bg-emerald-50 border border-emerald-200";
+          valSaldoEl.className = "text-lg font-extrabold text-emerald-700 mt-1";
+        }
+
+        // Grade e Alerta de Limite Mensal (R$ 6.750,00)
+        const nomesMeses = [
+          "Jan",
+          "Fev",
+          "Mar",
+          "Abr",
+          "Mai",
+          "Jun",
+          "Jul",
+          "Ago",
+          "Set",
+          "Out",
+          "Nov",
+          "Dez",
+        ];
+        let mesesAcima = 0;
+
+        document.getElementById("meiMonthlyGrid").innerHTML = meses
+          .map((val, idx) => {
+            const estourou = val > LIMITE_MENSAL;
+            if (estourou) mesesAcima++;
+            const cls = estourou
+              ? "bg-rose-50 border-rose-300 text-rose-800"
+              : val > 0
+                ? "bg-slate-50 border-slate-200 text-slate-800"
+                : "bg-white border-slate-100 text-slate-400";
+            return `<div class="p-1.5 rounded-lg border text-center ${cls}" title="${nomesMeses[idx]}/${year}: ${formatBRL(val)}${estourou ? " (Acima da média mensal de R$ 6.750,00)" : ""}">
+              <span class="text-[9px] font-bold uppercase block">${nomesMeses[idx]}${estourou ? " ⚠️" : ""}</span>
+              <span class="text-[10px] font-extrabold block truncate">${val > 0 ? formatBRL(val) : "-"}</span>
+            </div>`;
+          })
+          .join("");
+
+        const monthlyAlert = document.getElementById("meiMonthlyAlertText");
+        if (mesesAcima > 0) {
+          monthlyAlert.className = "text-[11px] font-bold text-rose-700";
+          monthlyAlert.textContent = `⚠️ ${mesesAcima} mês(es) acima da referência de R$ 6.750,00`;
+        } else {
+          monthlyAlert.className = "text-[11px] font-bold text-emerald-700";
+          monthlyAlert.textContent =
+            "✅ Todos os meses dentro da referência mensal (R$ 6.750,00)";
         }
       }
 
