@@ -773,10 +773,11 @@
               >
               <input
                 id="calcMargem"
-                type="number"
-                step="0.5"
-                value="30"
-                class="w-full px-2 py-1.5 text-sm rounded-lg border border-amber-300 bg-white font-extrabold text-amber-900 focus:outline-none focus:border-amber-500"
+                type="text"
+                inputmode="decimal"
+                data-decimals="2"
+                value="30,00"
+                class="br-money-input w-full px-2 py-1.5 text-sm rounded-lg border border-amber-300 bg-white font-extrabold text-amber-900 focus:outline-none focus:border-amber-500"
                 title="Altere livremente. O seletor de cenário apenas preenche um valor rápido aqui."
               />
             </div>
@@ -816,10 +817,11 @@
               >
               <input
                 id="calcImpostoAdicional"
-                type="number"
-                step="0.5"
-                value="0"
-                class="w-full px-2 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-semibold focus:outline-none"
+                type="text"
+                inputmode="decimal"
+                data-decimals="2"
+                value="0,00"
+                class="br-money-input w-full px-2 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-semibold focus:outline-none"
               />
             </div>
           </div>
@@ -1743,6 +1745,10 @@
             </div>
           </div>
 
+          <div
+            id="sim_contexto_27"
+            class="p-3 rounded-xl border text-[11px] leading-relaxed"
+          ></div>
           <div id="sim_resultado_27" class="space-y-3"></div>
         </div>
       </section>
@@ -2975,6 +2981,8 @@
         const box = document.getElementById("sim_resultado_27");
         if (!box) return;
 
+        const fonteKey =
+          document.getElementById("sim_empresa_fonte_27")?.value || "ltda";
         const anexoKey =
           document.getElementById("sim_anexo_27")?.value || "anexo3";
         const rbt12 = Math.max(
@@ -2985,6 +2993,27 @@
           parseBRNumber(document.getElementById("sim_mes_27")?.value),
           0,
         );
+
+        const ctxBox = document.getElementById("sim_contexto_27");
+        if (ctxBox) {
+          if (fonteKey === "ltda") {
+            ctxBox.className =
+              "p-3 rounded-xl border text-[11px] leading-relaxed bg-slate-50 border-slate-200 text-slate-700";
+            ctxBox.innerHTML =
+              "<strong>Contexto LTDA — Silvio Amadeu Boalento &amp; Cia Ltda (CNPJ 19.481.019/0001-25):</strong> Enquadramento principal em Simples Nacional (Anexo III para serviços/reboque/locação, com CNAEs secundários incluindo comércio de peças/pneus e oficinas). A simulação projeta alíquota efetiva e partilha CBS/IBS para 2027–2028.";
+          } else {
+            const isFabio = fonteKey === "mei_fabio";
+            const nomeEmpresa = isFabio ? "MEI Fábio" : "MEI Silvia";
+            const cnpjEmpresa = isFabio
+              ? "39.445.210/0001-29"
+              : "57.734.321/0001-37";
+            const teto27 = getLimiteMeiPorAno("2027");
+            const teto28 = getLimiteMeiPorAno("2028");
+            ctxBox.className =
+              "p-3 rounded-xl border text-[11px] leading-relaxed bg-amber-50 border-amber-200 text-amber-950";
+            ctxBox.innerHTML = `<strong>Atenção — Cenário de Transição / Simulação ME (${nomeEmpresa} • CNPJ ${cnpjEmpresa}):</strong> Na operação regular como MEI, o recolhimento mensal segue pelo SIMEI (sujeito aos tetos configurados de ${formatBRL(teto27)} em 2027 e ${formatBRL(teto28)} em 2028, com tolerância de +20%). Os valores abaixo simulam como ficariam o DAS e a partilha CBS/IBS (2027–2028) caso o CNPJ migre ou seja desenquadrado para Microempresa (ME).`;
+          }
+        }
 
         const anexo =
           TABELAS_SIMPLES_27_28[anexoKey] || TABELAS_SIMPLES_27_28.anexo3;
@@ -3055,44 +3084,44 @@
                 ? "bg-indigo-50/80 border-indigo-200 text-indigo-950"
                 : "bg-slate-50 border-slate-200 text-slate-800";
             return `
-              <div class="p-2.5 rounded-lg border ${destaque}">
-                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide">
-                  <span>${k}</span>
-                  <span>${tributosPct[k].toFixed(2)}% ef.</span>
-                </div>
-                <div class="text-sm font-extrabold mt-1">${formatBRL(tributosValor[k] || 0)}</div>
-              </div>
-            `;
+                    <div class="p-2.5 rounded-lg border ${destaque}">
+                      <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide">
+                        <span>${k}</span>
+                        <span>${tributosPct[k].toFixed(2)}% ef.</span>
+                      </div>
+                      <div class="text-sm font-extrabold mt-1">${formatBRL(tributosValor[k] || 0)}</div>
+                    </div>
+                  `;
           })
           .join("");
 
         box.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div class="p-3 rounded-xl bg-slate-900 text-white">
-              <span class="text-[10px] uppercase font-bold text-slate-400 block">Alíquota Efetiva</span>
-              <span class="text-lg font-extrabold text-amber-400 mt-0.5 block">${(aliqEfetiva * 100).toFixed(2)}%</span>
-              <span class="text-[10px] text-slate-300 block">${idx + 1}ª Faixa • Nom. ${(faixa.aliq * 100).toFixed(2)}%</span>
-            </div>
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-              <span class="text-[10px] uppercase font-bold text-emerald-700 block">DAS Estimado (Mês)</span>
-              <span class="text-lg font-extrabold text-emerald-900 mt-0.5 block">${formatBRL(dasMes)}</span>
-              <span class="text-[10px] text-emerald-700 block">Sobre receita de ${formatBRL(recMes)}</span>
-            </div>
-            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
-              <span class="text-[10px] uppercase font-bold text-indigo-700 block">CBS + IBS (Mês)</span>
-              <span class="text-lg font-extrabold text-indigo-950 mt-0.5 block">${formatBRL(cbsPlusIbsValor)}</span>
-              <span class="text-[10px] text-indigo-700 block">${cbsPlusIbsPct.toFixed(2)}% efetivo combinado</span>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[10px] uppercase font-bold text-slate-500 block">Parcela a Deduzir</span>
-              <span class="text-lg font-extrabold text-slate-800 mt-0.5 block">${formatBRL(faixa.ded)}</span>
-              <span class="text-[10px] text-slate-500 block">Soma partilha: ${somaPctEf.toFixed(2)}%</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-            ${cardsHtml}
-          </div>
-        `;
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div class="p-3 rounded-xl bg-slate-900 text-white">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Alíquota Efetiva</span>
+                    <span class="text-lg font-extrabold text-amber-400 mt-0.5 block">${(aliqEfetiva * 100).toFixed(2)}%</span>
+                    <span class="text-[10px] text-slate-300 block">${idx + 1}ª Faixa • Nom. ${(faixa.aliq * 100).toFixed(2)}%</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <span class="text-[10px] uppercase font-bold text-emerald-700 block">DAS Estimado (Mês)</span>
+                    <span class="text-lg font-extrabold text-emerald-900 mt-0.5 block">${formatBRL(dasMes)}</span>
+                    <span class="text-[10px] text-emerald-700 block">Sobre receita de ${formatBRL(recMes)}</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                    <span class="text-[10px] uppercase font-bold text-indigo-700 block">CBS + IBS (Mês)</span>
+                    <span class="text-lg font-extrabold text-indigo-950 mt-0.5 block">${formatBRL(cbsPlusIbsValor)}</span>
+                    <span class="text-[10px] text-indigo-700 block">${cbsPlusIbsPct.toFixed(2)}% efetivo combinado</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Parcela a Deduzir</span>
+                    <span class="text-lg font-extrabold text-slate-800 mt-0.5 block">${formatBRL(faixa.ded)}</span>
+                    <span class="text-[10px] text-slate-500 block">Soma partilha: ${somaPctEf.toFixed(2)}%</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                  ${cardsHtml}
+                </div>
+              `;
       }
 
       // FORMATADORES E UTILITÁRIOS (PADRÃO PT-BR COM MILHAR E VÍRGULA)
@@ -3602,43 +3631,43 @@
                 : "bg-rose-100 text-rose-800";
 
           tbody.innerHTML = `
-              <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
-                <td class="py-2.5 px-4 font-bold text-slate-700">🚚 Frota Própria</td>
-                <td class="py-2.5 px-3 text-center font-semibold">${frotaOS}</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${formatBRL(frotaFat)}</td>
-                <td class="py-2.5 px-3 text-right text-rose-600">${formatBRL(frotaCusto)}</td>
-                <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${formatBRL(frotaLucro)}</td>
-                <td class="py-2.5 px-3 text-right text-slate-500">${formatBRL(frotaTicket)}</td>
-                <td class="py-2.5 px-4 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor(frotaMargem)}">${frotaMargem.toFixed(1)}%</span></td>
-              </tr>
-              <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
-                <td class="py-2.5 px-4 font-bold text-slate-700">🤝 Parceiros / Terceirizados</td>
-                <td class="py-2.5 px-3 text-center font-semibold">${tercOS}</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${formatBRL(tercFat)}</td>
-                <td class="py-2.5 px-3 text-right text-rose-600">${formatBRL(tercCusto)}</td>
-                <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${formatBRL(tercLucro)}</td>
-                <td class="py-2.5 px-3 text-right text-slate-500">${formatBRL(tercTicket)}</td>
-                <td class="py-2.5 px-4 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor(tercMargem)}">${tercMargem.toFixed(1)}%</span></td>
-              </tr>
-              <tr class="border-b border-slate-200 bg-slate-50">
-                <td class="py-2.5 px-4 font-bold text-slate-600">🏢 Despesas Gerais / Fixas</td>
-                <td class="py-2.5 px-3 text-center text-slate-400">-</td>
-                <td class="py-2.5 px-3 text-right text-slate-400">-</td>
-                <td class="py-2.5 px-3 text-right font-bold text-rose-600">${formatBRL(despTotal)}</td>
-                <td class="py-2.5 px-3 text-right font-bold text-rose-600">-${formatBRL(despTotal)}</td>
-                <td class="py-2.5 px-3 text-right text-slate-400">-</td>
-                <td class="py-2.5 px-4 text-center text-slate-400">-</td>
-              </tr>
-              <tr class="bg-slate-800 text-white">
-                <td class="py-3 px-4 font-extrabold uppercase text-[11px]">Consolidado (Global)</td>
-                <td class="py-3 px-3 text-center font-bold">${totalOS}</td>
-                <td class="py-3 px-3 text-right font-bold text-emerald-400">${formatBRL(totalFat)}</td>
-                <td class="py-3 px-3 text-right font-bold text-rose-300">${formatBRL(totalCusto)}</td>
-                <td class="py-3 px-3 text-right font-extrabold text-emerald-300">${formatBRL(totalLucro)}</td>
-                <td class="py-3 px-3 text-right font-bold text-blue-200">${formatBRL(totalTicket)}</td>
-                <td class="py-3 px-4 text-center"><span class="px-2 py-1 rounded text-[11px] font-extrabold bg-slate-900 border ${totalMargem >= 15 ? "border-emerald-500 text-emerald-400" : "border-rose-500 text-rose-400"}">${totalMargem.toFixed(1)}%</span></td>
-              </tr>
-            `;
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                      <td class="py-2.5 px-4 font-bold text-slate-700">🚚 Frota Própria</td>
+                      <td class="py-2.5 px-3 text-center font-semibold">${frotaOS}</td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${formatBRL(frotaFat)}</td>
+                      <td class="py-2.5 px-3 text-right text-rose-600">${formatBRL(frotaCusto)}</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${formatBRL(frotaLucro)}</td>
+                      <td class="py-2.5 px-3 text-right text-slate-500">${formatBRL(frotaTicket)}</td>
+                      <td class="py-2.5 px-4 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor(frotaMargem)}">${frotaMargem.toFixed(1)}%</span></td>
+                    </tr>
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                      <td class="py-2.5 px-4 font-bold text-slate-700">🤝 Parceiros / Terceirizados</td>
+                      <td class="py-2.5 px-3 text-center font-semibold">${tercOS}</td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${formatBRL(tercFat)}</td>
+                      <td class="py-2.5 px-3 text-right text-rose-600">${formatBRL(tercCusto)}</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${formatBRL(tercLucro)}</td>
+                      <td class="py-2.5 px-3 text-right text-slate-500">${formatBRL(tercTicket)}</td>
+                      <td class="py-2.5 px-4 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor(tercMargem)}">${tercMargem.toFixed(1)}%</span></td>
+                    </tr>
+                    <tr class="border-b border-slate-200 bg-slate-50">
+                      <td class="py-2.5 px-4 font-bold text-slate-600">🏢 Despesas Gerais / Fixas</td>
+                      <td class="py-2.5 px-3 text-center text-slate-400">-</td>
+                      <td class="py-2.5 px-3 text-right text-slate-400">-</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-rose-600">${formatBRL(despTotal)}</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-rose-600">-${formatBRL(despTotal)}</td>
+                      <td class="py-2.5 px-3 text-right text-slate-400">-</td>
+                      <td class="py-2.5 px-4 text-center text-slate-400">-</td>
+                    </tr>
+                    <tr class="bg-slate-800 text-white">
+                      <td class="py-3 px-4 font-extrabold uppercase text-[11px]">Consolidado (Global)</td>
+                      <td class="py-3 px-3 text-center font-bold">${totalOS}</td>
+                      <td class="py-3 px-3 text-right font-bold text-emerald-400">${formatBRL(totalFat)}</td>
+                      <td class="py-3 px-3 text-right font-bold text-rose-300">${formatBRL(totalCusto)}</td>
+                      <td class="py-3 px-3 text-right font-extrabold text-emerald-300">${formatBRL(totalLucro)}</td>
+                      <td class="py-3 px-3 text-right font-bold text-blue-200">${formatBRL(totalTicket)}</td>
+                      <td class="py-3 px-4 text-center"><span class="px-2 py-1 rounded text-[11px] font-extrabold bg-slate-900 border ${totalMargem >= 15 ? "border-emerald-500 text-emerald-400" : "border-rose-500 text-rose-400"}">${totalMargem.toFixed(1)}%</span></td>
+                    </tr>
+                  `;
 
           const periodoLabel = document.getElementById("dashTabelaPeriodo");
           if (periodoLabel)
@@ -3700,21 +3729,21 @@
           };
 
           meiBody.innerHTML = `
-              <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
-                <td class="py-2.5 px-4 font-bold text-slate-700">💼 MEI Fábio</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-blue-600">${formatBRL(mfReboque)}</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-amber-500">${formatBRL(mfTaxi)}</td>
-                <td class="py-2.5 px-4 text-right font-extrabold text-emerald-600">${formatBRL(totF)}</td>
-                <td class="py-2.5 px-4 text-center">${statusBadge(totF)}</td>
-              </tr>
-              <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
-                <td class="py-2.5 px-4 font-bold text-slate-700">💼 MEI Silvia</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-blue-600">${formatBRL(msReboque)}</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-amber-500">${formatBRL(msTaxi)}</td>
-                <td class="py-2.5 px-4 text-right font-extrabold text-emerald-600">${formatBRL(totS)}</td>
-                <td class="py-2.5 px-4 text-center">${statusBadge(totS)}</td>
-              </tr>
-           `;
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                      <td class="py-2.5 px-4 font-bold text-slate-700">💼 MEI Fábio</td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-blue-600">${formatBRL(mfReboque)}</td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-amber-500">${formatBRL(mfTaxi)}</td>
+                      <td class="py-2.5 px-4 text-right font-extrabold text-emerald-600">${formatBRL(totF)}</td>
+                      <td class="py-2.5 px-4 text-center">${statusBadge(totF)}</td>
+                    </tr>
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                      <td class="py-2.5 px-4 font-bold text-slate-700">💼 MEI Silvia</td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-blue-600">${formatBRL(msReboque)}</td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-amber-500">${formatBRL(msTaxi)}</td>
+                      <td class="py-2.5 px-4 text-right font-extrabold text-emerald-600">${formatBRL(totS)}</td>
+                      <td class="py-2.5 px-4 text-center">${statusBadge(totS)}</td>
+                    </tr>
+                 `;
           const perMEI = document.getElementById("dashTabelaPeriodoMEI");
           if (perMEI)
             perMEI.textContent =
@@ -3787,113 +3816,113 @@
         const p = state.parametros;
 
         form.innerHTML = `
-          <!-- BLOCO 1: RATEIO TRIBUTÁRIO E ADMINISTRATIVO -->
-          <div class="col-span-full mb-2 border-b border-slate-200 pb-2 flex justify-between items-end">
-            <div>
-              <h3 class="text-sm font-bold text-slate-800">1. Rateio Tributário (PGDAS) e Administrativo</h3>
-              <p class="text-[10px] text-slate-500 mt-0.5">Transforma despesas reais (R$) na porcentagem exata que deve ser descontada de cada OS.</p>
-            </div>
-            <div class="text-right">
-              <span class="text-[10px] uppercase font-bold text-emerald-600 block">Preço de Venda / KM Sugerido</span>
-              <span id="display_precokm" class="text-xl font-extrabold text-emerald-600">R$ 0,00</span>
-            </div>
-          </div>
+                <!-- BLOCO 1: RATEIO TRIBUTÁRIO E ADMINISTRATIVO -->
+                <div class="col-span-full mb-2 border-b border-slate-200 pb-2 flex justify-between items-end">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">1. Rateio Tributário (PGDAS) e Administrativo</h3>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Transforma despesas reais (R$) na porcentagem exata que deve ser descontada de cada OS.</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] uppercase font-bold text-emerald-600 block">Preço de Venda / KM Sugerido</span>
+                    <span id="display_precokm" class="text-xl font-extrabold text-emerald-600">R$ 0,00</span>
+                  </div>
+                </div>
 
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Faturamento Base (Mês R$)</label>
-            <input id="cfg_fat_medio" type="text" inputmode="decimal" value="${formatBRInput(p.faturamento_medio || 35000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-amber-500" title="Usado como divisor (RBT12) para encontrar a alíquota real.">
-          </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Faturamento Base (Mês R$)</label>
+                  <input id="cfg_fat_medio" type="text" inputmode="decimal" value="${formatBRInput(p.faturamento_medio || 35000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-amber-500" title="Usado como divisor (RBT12) para encontrar a alíquota real.">
+                </div>
 
-          <div class="flex items-center gap-2">
-            <div class="w-2/3">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Guia PGDAS (Mês R$)</label>
-              <input id="cfg_guia_das" type="text" inputmode="decimal" value="${formatBRInput(p.valor_guia_das || 2615.51, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-amber-500">
-            </div>
-            <div class="w-1/3 flex flex-col justify-end pb-1 border-l border-slate-200 pl-3">
-              <span class="text-[9px] font-bold text-slate-500 uppercase">DAS Efetivo</span>
-              <span id="display_das_efetivo" class="text-sm font-extrabold text-amber-600">0,00%</span>
-              <input type="hidden" id="cfg_das" value="${p.imposto_das}">
-            </div>
-          </div>
+                <div class="flex items-center gap-2">
+                  <div class="w-2/3">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Guia PGDAS (Mês R$)</label>
+                    <input id="cfg_guia_das" type="text" inputmode="decimal" value="${formatBRInput(p.valor_guia_das || 2615.51, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-amber-500">
+                  </div>
+                  <div class="w-1/3 flex flex-col justify-end pb-1 border-l border-slate-200 pl-3">
+                    <span class="text-[9px] font-bold text-slate-500 uppercase">DAS Efetivo</span>
+                    <span id="display_das_efetivo" class="text-sm font-extrabold text-amber-600">0,00%</span>
+                    <input type="hidden" id="cfg_das" value="${p.imposto_das}">
+                  </div>
+                </div>
 
-          <div class="flex items-center gap-2">
-            <div class="w-2/3">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Custo Adm Fixo (Mês R$)</label>
-              <input id="cfg_custo_adm_fixo" type="text" inputmode="decimal" value="${formatBRInput(p.custo_escritorio_fixo || 1750, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-amber-500" title="Contador, Telefonia, Banco, Internet">
-            </div>
-            <div class="w-1/3 flex flex-col justify-end pb-1 border-l border-slate-200 pl-3">
-              <span class="text-[9px] font-bold text-slate-500 uppercase">Taxa Adm</span>
-              <span id="display_taxa_adm" class="text-sm font-extrabold text-amber-600">0,00%</span>
-              <input type="hidden" id="cfg_escritorio" value="${p.taxa_escritorio}">
-            </div>
-          </div>
+                <div class="flex items-center gap-2">
+                  <div class="w-2/3">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Custo Adm Fixo (Mês R$)</label>
+                    <input id="cfg_custo_adm_fixo" type="text" inputmode="decimal" value="${formatBRInput(p.custo_escritorio_fixo || 1750, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-amber-500" title="Contador, Telefonia, Banco, Internet">
+                  </div>
+                  <div class="w-1/3 flex flex-col justify-end pb-1 border-l border-slate-200 pl-3">
+                    <span class="text-[9px] font-bold text-slate-500 uppercase">Taxa Adm</span>
+                    <span id="display_taxa_adm" class="text-sm font-extrabold text-amber-600">0,00%</span>
+                    <input type="hidden" id="cfg_escritorio" value="${p.taxa_escritorio}">
+                  </div>
+                </div>
 
-          <div class="flex items-center gap-2">
-             <div class="w-1/2">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Margem Alvo (%)</label>
-                <input id="cfg_lucro" type="text" inputmode="decimal" data-decimals="2" value="${formatBRInput(p.margem_lucro, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-emerald-500">
-             </div>
-             <div class="w-1/2">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Imp. Colab (%)</label>
-                <input id="cfg_colab" type="text" inputmode="decimal" data-decimals="2" value="${formatBRInput(p.imposto_colab, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-emerald-500">
-             </div>
-          </div>
+                <div class="flex items-center gap-2">
+                   <div class="w-1/2">
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">Margem Alvo (%)</label>
+                      <input id="cfg_lucro" type="text" inputmode="decimal" data-decimals="2" value="${formatBRInput(p.margem_lucro, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-emerald-500">
+                   </div>
+                   <div class="w-1/2">
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">Imp. Colab (%)</label>
+                      <input id="cfg_colab" type="text" inputmode="decimal" data-decimals="2" value="${formatBRInput(p.imposto_colab, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-emerald-500">
+                   </div>
+                </div>
 
-          <div class="col-span-full mt-4 mb-2 border-b border-slate-200 pb-2 flex justify-between items-end">
-            <h3 class="text-sm font-bold text-slate-800">2. Composição do Custo Operacional (Frota Própria)</h3>
-            <div class="text-right">
-              <span class="text-[10px] uppercase font-bold text-slate-500 block">Custo Real Final / KM</span>
-              <span id="display_custokm" class="text-xl font-extrabold text-rose-700">${formatBRL(p.custo_km)}</span>
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Preço Diesel (L)</label>
-            <input id="cfg_diesel" type="text" inputmode="decimal" value="${formatBRInput(p.diesel_preco, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Média Consumo (Km/L)</label>
-            <input id="cfg_kml" type="text" inputmode="decimal" data-decimals="1" value="${formatBRInput(p.diesel_kml, 1)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Folha e Encargos (Mês R$)</label>
-            <input id="cfg_folha" type="text" inputmode="decimal" value="${formatBRInput(p.folha_encargos, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Custos Base/Caminhão (Mês R$)</label>
-            <input id="cfg_base" type="text" inputmode="decimal" value="${formatBRInput(p.custos_base_caminhao, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Manutenção Estimada (Mês R$)</label>
-            <input id="cfg_manu" type="text" inputmode="decimal" value="${formatBRInput(p.manutencao_variavel, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Volume KM Médio (Mês)</label>
-            <input id="cfg_volume" type="text" inputmode="numeric" data-decimals="0" value="${formatBRInput(p.km_medio_mensal, 0)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
-          </div>
-          <input type="hidden" id="cfg_custokm" value="${p.custo_km}">
+                <div class="col-span-full mt-4 mb-2 border-b border-slate-200 pb-2 flex justify-between items-end">
+                  <h3 class="text-sm font-bold text-slate-800">2. Composição do Custo Operacional (Frota Própria)</h3>
+                  <div class="text-right">
+                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Custo Real Final / KM</span>
+                    <span id="display_custokm" class="text-xl font-extrabold text-rose-700">${formatBRL(p.custo_km)}</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Preço Diesel (L)</label>
+                  <input id="cfg_diesel" type="text" inputmode="decimal" value="${formatBRInput(p.diesel_preco, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Média Consumo (Km/L)</label>
+                  <input id="cfg_kml" type="text" inputmode="decimal" data-decimals="1" value="${formatBRInput(p.diesel_kml, 1)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Folha e Encargos (Mês R$)</label>
+                  <input id="cfg_folha" type="text" inputmode="decimal" value="${formatBRInput(p.folha_encargos, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Custos Base/Caminhão (Mês R$)</label>
+                  <input id="cfg_base" type="text" inputmode="decimal" value="${formatBRInput(p.custos_base_caminhao, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Manutenção Estimada (Mês R$)</label>
+                  <input id="cfg_manu" type="text" inputmode="decimal" value="${formatBRInput(p.manutencao_variavel, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Volume KM Médio (Mês)</label>
+                  <input id="cfg_volume" type="text" inputmode="numeric" data-decimals="0" value="${formatBRInput(p.km_medio_mensal, 0)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500">
+                </div>
+                <input type="hidden" id="cfg_custokm" value="${p.custo_km}">
 
-          <div class="col-span-full mt-4 mb-2 border-b border-slate-200 pb-2 flex flex-wrap justify-between items-end gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-800">3. Limite de Faturamento Anual MEI por Ano (Fábio e Silvia)</h3>
-              <p class="text-[10px] text-slate-500 mt-0.5">Anos de 2021 a 2025 permanecem fixos em R$ 81.000,00 para preservar o histórico fiscal.</p>
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-blue-900 mb-1">Teto MEI 2026 (R$)</label>
-            <input id="cfg_limite_mei" type="text" inputmode="decimal" value="${formatBRInput(Number(p.limite_anual_mei) || 81000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-extrabold rounded-lg bg-blue-50 border border-blue-300 text-blue-950 focus:border-blue-600">
-            <span class="text-[10px] text-blue-700 font-semibold block mt-1">Ref. mensal (÷ 12): <strong id="display_mei_mensal_2026">${formatBRL((Number(p.limite_anual_mei) || 81000) / 12)}</strong></span>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-indigo-900 mb-1">Teto MEI 2027 (R$)</label>
-            <input id="cfg_limite_mei_2027" type="text" inputmode="decimal" value="${formatBRInput(Number(p.limite_anual_mei_2027) || 81000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-extrabold rounded-lg bg-indigo-50 border border-indigo-300 text-indigo-950 focus:border-indigo-600">
-            <span class="text-[10px] text-indigo-700 font-semibold block mt-1">Ref. mensal (÷ 12): <strong id="display_mei_mensal_2027">${formatBRL((Number(p.limite_anual_mei_2027) || 81000) / 12)}</strong></span>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-purple-900 mb-1">Teto MEI 2028 (R$)</label>
-            <input id="cfg_limite_mei_2028" type="text" inputmode="decimal" value="${formatBRInput(Number(p.limite_anual_mei_2028) || 81000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-extrabold rounded-lg bg-purple-50 border border-purple-300 text-purple-950 focus:border-purple-600">
-            <span class="text-[10px] text-purple-700 font-semibold block mt-1">Ref. mensal (÷ 12): <strong id="display_mei_mensal_2028">${formatBRL((Number(p.limite_anual_mei_2028) || 81000) / 12)}</strong></span>
-          </div>
-        `;
+                <div class="col-span-full mt-4 mb-2 border-b border-slate-200 pb-2 flex flex-wrap justify-between items-end gap-2">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">3. Limite de Faturamento Anual MEI por Ano (Fábio e Silvia)</h3>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Anos de 2021 a 2025 permanecem fixos em R$ 81.000,00 para preservar o histórico fiscal.</p>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-blue-900 mb-1">Teto MEI 2026 (R$)</label>
+                  <input id="cfg_limite_mei" type="text" inputmode="decimal" value="${formatBRInput(Number(p.limite_anual_mei) || 81000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-extrabold rounded-lg bg-blue-50 border border-blue-300 text-blue-950 focus:border-blue-600">
+                  <span class="text-[10px] text-blue-700 font-semibold block mt-1">Ref. mensal (÷ 12): <strong id="display_mei_mensal_2026">${formatBRL((Number(p.limite_anual_mei) || 81000) / 12)}</strong></span>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-indigo-900 mb-1">Teto MEI 2027 (R$)</label>
+                  <input id="cfg_limite_mei_2027" type="text" inputmode="decimal" value="${formatBRInput(Number(p.limite_anual_mei_2027) || 81000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-extrabold rounded-lg bg-indigo-50 border border-indigo-300 text-indigo-950 focus:border-indigo-600">
+                  <span class="text-[10px] text-indigo-700 font-semibold block mt-1">Ref. mensal (÷ 12): <strong id="display_mei_mensal_2027">${formatBRL((Number(p.limite_anual_mei_2027) || 81000) / 12)}</strong></span>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-purple-900 mb-1">Teto MEI 2028 (R$)</label>
+                  <input id="cfg_limite_mei_2028" type="text" inputmode="decimal" value="${formatBRInput(Number(p.limite_anual_mei_2028) || 81000, 2)}" class="cfg-calc br-money-input w-full px-3 py-2 text-sm font-extrabold rounded-lg bg-purple-50 border border-purple-300 text-purple-950 focus:border-purple-600">
+                  <span class="text-[10px] text-purple-700 font-semibold block mt-1">Ref. mensal (÷ 12): <strong id="display_mei_mensal_2028">${formatBRL((Number(p.limite_anual_mei_2028) || 81000) / 12)}</strong></span>
+                </div>
+              `;
 
         // Motor de cálculo dinâmico: Atualiza o Custo/KM e o Preço de Venda ao digitar qualquer valor
         const recalcularVisuais = () => {
@@ -4145,16 +4174,16 @@
             const cleanPhone = String(p.telefone).replace(/\D/g, "");
 
             return `<tr class="hover:bg-slate-50">
-             <td class="py-2.5 px-3 font-bold text-slate-900">${p.nome} <br><span class="text-[10px] font-normal text-slate-500 uppercase">${p.empresa || "-"}</span></td>
-             <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">${p.categoria}</span></td>
-             <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">${p.telefone}</td>
-             <td class="py-2.5 px-3 text-slate-600 font-medium">${loc}</td>
-             <td class="py-2.5 px-3 text-center text-amber-400 text-[11px] tracking-widest" title="Nota: ${p.avaliacao}/5">${stars}</td>
-             <td class="py-2.5 px-3 text-center flex items-center justify-center gap-1.5">
-                <a href="https://wa.me/55${cleanPhone}" target="_blank" class="text-[10px] font-bold bg-green-100 text-green-800 border border-green-300 px-2 py-1 rounded hover:bg-green-200 shadow-sm" title="Chamar no WhatsApp">💬 WA</a>
-                <button type="button" data-edit-id="${p.id}" class="btn-edit-partner text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-1 rounded hover:bg-amber-200 shadow-sm" title="Editar Contato">✏️ Editar</button>
-             </td>
-           </tr>`;
+                   <td class="py-2.5 px-3 font-bold text-slate-900">${p.nome} <br><span class="text-[10px] font-normal text-slate-500 uppercase">${p.empresa || "-"}</span></td>
+                   <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">${p.categoria}</span></td>
+                   <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">${p.telefone}</td>
+                   <td class="py-2.5 px-3 text-slate-600 font-medium">${loc}</td>
+                   <td class="py-2.5 px-3 text-center text-amber-400 text-[11px] tracking-widest" title="Nota: ${p.avaliacao}/5">${stars}</td>
+                   <td class="py-2.5 px-3 text-center flex items-center justify-center gap-1.5">
+                      <a href="https://wa.me/55${cleanPhone}" target="_blank" class="text-[10px] font-bold bg-green-100 text-green-800 border border-green-300 px-2 py-1 rounded hover:bg-green-200 shadow-sm" title="Chamar no WhatsApp">💬 WA</a>
+                      <button type="button" data-edit-id="${p.id}" class="btn-edit-partner text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-1 rounded hover:bg-amber-200 shadow-sm" title="Editar Contato">✏️ Editar</button>
+                   </td>
+                 </tr>`;
           })
           .join("");
       }
@@ -4910,9 +4939,9 @@
                   : "bg-white border-slate-100 text-slate-400 hover:bg-slate-50";
 
             return `<div onclick="filterMeiByMonth('${year}', ${idx})" class="p-1.5 rounded-lg border text-center cursor-pointer transition select-none ${cls}" title="${nomesMeses[idx]}/${year}: ${formatBRL(val)}${estourou ? ` (Acima da média mensal de ${formatBRL(LIMITE_MENSAL)})` : ""} — ${isSelected ? "Clique para mostrar o ano todo" : "Clique para filtrar este mês"}">
-              <span class="text-[9px] font-bold uppercase block">${nomesMeses[idx]}${estourou && !isSelected ? " ⚠️" : ""}</span>
-              <span class="text-[10px] font-extrabold block truncate">${val > 0 ? formatBRL(val) : "-"}</span>
-            </div>`;
+                    <span class="text-[9px] font-bold uppercase block">${nomesMeses[idx]}${estourou && !isSelected ? " ⚠️" : ""}</span>
+                    <span class="text-[10px] font-extrabold block truncate">${val > 0 ? formatBRL(val) : "-"}</span>
+                  </div>`;
           })
           .join("");
 
@@ -4953,85 +4982,85 @@
 
         if (tab === "reboque") {
           container.innerHTML = `
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mb-1"><span class="text-[10px] font-extrabold text-blue-700 uppercase tracking-widest">📋 Dados Principais</span></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Data Serviço *</label><input id="f_data" type="date" value="${today}" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Nº OS *</label><input id="f_os" type="text" placeholder="126509981" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 font-mono focus:border-blue-500" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Modalidade</label><select id="f_tipo" class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500"><option value="Reboque">Reboque</option><option value="Táxi">Táxi</option><option value="Troca de Pneu">Troca de Pneu</option><option value="Auxiliar de Partida">Auxiliar de Partida</option><option value="Chaveiro">Chaveiro</option></select></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Seguradora *</label><input id="f_seg" type="text" placeholder="Brasil Assistência" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
-            <div class="sm:col-span-2"><label class="block text-[11px] font-semibold mb-1 text-slate-700">Destino / Rota *</label><input id="f_rota" type="text" placeholder="Laranjal / Juiz de Fora" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mb-1"><span class="text-[10px] font-extrabold text-blue-700 uppercase tracking-widest">📋 Dados Principais</span></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Data Serviço *</label><input id="f_data" type="date" value="${today}" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Nº OS *</label><input id="f_os" type="text" placeholder="126509981" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 font-mono focus:border-blue-500" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Modalidade</label><select id="f_tipo" class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500"><option value="Reboque">Reboque</option><option value="Táxi">Táxi</option><option value="Troca de Pneu">Troca de Pneu</option><option value="Auxiliar de Partida">Auxiliar de Partida</option><option value="Chaveiro">Chaveiro</option></select></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Seguradora *</label><input id="f_seg" type="text" placeholder="Brasil Assistência" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
+                  <div class="sm:col-span-2"><label class="block text-[11px] font-semibold mb-1 text-slate-700">Destino / Rota *</label><input id="f_rota" type="text" placeholder="Laranjal / Juiz de Fora" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
 
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-amber-600 uppercase tracking-widest">⚙️ Rateio Técnico & Deslocamento</span></div>
-            <div><label class="block text-[11px] font-bold mb-1 text-emerald-700">$ Saída 40km (R$)</label><input id="f_valor_saida" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-emerald-200 bg-emerald-50 font-bold" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Estrada Chão</label><input id="f_km_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Estrada Chão (R$)</label><input id="f_valor_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Excedente</label><input id="f_km_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Excedente (R$)</label><input id="f_valor_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Pago p/ Cliente</label><input id="f_km_pago_cliente" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor HT/HP (R$)</label><input id="f_ht_hp" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Patins (R$)</label><input id="f_patins" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-amber-600 uppercase tracking-widest">⚙️ Rateio Técnico & Deslocamento</span></div>
+                  <div><label class="block text-[11px] font-bold mb-1 text-emerald-700">$ Saída 40km (R$)</label><input id="f_valor_saida" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-emerald-200 bg-emerald-50 font-bold" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Estrada Chão</label><input id="f_km_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Estrada Chão (R$)</label><input id="f_valor_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Excedente</label><input id="f_km_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Excedente (R$)</label><input id="f_valor_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Pago p/ Cliente</label><input id="f_km_pago_cliente" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor HT/HP (R$)</label><input id="f_ht_hp" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Patins (R$)</label><input id="f_patins" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
 
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1 flex items-center gap-2">
-               <span class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest">💰 Fechamento Financeiro</span>
-            </div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1 flex items-center gap-2">
+                     <span class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest">💰 Fechamento Financeiro</span>
+                  </div>
 
-            <div><label class="block text-[11px] font-extrabold mb-1 text-blue-700">Total KM Rodado *</label><input id="f_km" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-blue-400 bg-blue-50 focus:border-blue-600 focus:bg-white" /></div>
-            <div><label class="block text-[11px] font-extrabold mb-1 text-rose-700">Pedágio (R$)</label><input id="f_pedagio" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-rose-400 bg-rose-50 focus:border-rose-600 focus:bg-white" /></div>
-            <div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Valor Total OS (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50 focus:border-emerald-600 focus:bg-white text-emerald-900" title="Soma total a cobrar da Seguradora" /></div>
-            <div><label class="block text-[11px] font-bold mb-1 text-slate-700">Status</label><select id="f_status" class="w-full px-2 py-2 text-[12px] font-semibold rounded-lg border border-slate-300"><option value="Pendente">A Receber</option><option value="Pago">Pago (Recebido)</option><option value="Cancelada">Cancelada</option></select></div>
-            <div class="sm:col-span-2"><label class="block text-[11px] font-bold mb-1 text-slate-700">Data Pagamento (Baixa)</label><input id="f_datapg" type="date" class="w-full px-2 py-2 text-[12px] font-medium rounded-lg border border-slate-300" /></div>
-          `;
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-blue-700">Total KM Rodado *</label><input id="f_km" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-blue-400 bg-blue-50 focus:border-blue-600 focus:bg-white" /></div>
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-rose-700">Pedágio (R$)</label><input id="f_pedagio" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-rose-400 bg-rose-50 focus:border-rose-600 focus:bg-white" /></div>
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Valor Total OS (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50 focus:border-emerald-600 focus:bg-white text-emerald-900" title="Soma total a cobrar da Seguradora" /></div>
+                  <div><label class="block text-[11px] font-bold mb-1 text-slate-700">Status</label><select id="f_status" class="w-full px-2 py-2 text-[12px] font-semibold rounded-lg border border-slate-300"><option value="Pendente">A Receber</option><option value="Pago">Pago (Recebido)</option><option value="Cancelada">Cancelada</option></select></div>
+                  <div class="sm:col-span-2"><label class="block text-[11px] font-bold mb-1 text-slate-700">Data Pagamento (Baixa)</label><input id="f_datapg" type="date" class="w-full px-2 py-2 text-[12px] font-medium rounded-lg border border-slate-300" /></div>
+                `;
         } else if (tab === "colaboradores") {
           container.innerHTML = `<div><label class="block text-xs font-semibold mb-1">Data *</label><input id="f_data" type="date" value="${today}" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-xs font-semibold mb-1">OS *</label><input id="f_os" type="text" placeholder="Nº Assistência" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-xs font-semibold mb-1">Colaborador *</label><input id="f_colab" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-xs font-semibold mb-1">Modalidade</label><select id="f_tipo" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"><option value="Reboque">Reboque</option><option value="Táxi">Táxi</option><option value="Troca de Pneu">Troca de Pneu</option><option value="Auxiliar de Partida">Auxiliar de Partida</option><option value="Chaveiro">Chaveiro</option></select></div><div><label class="block text-xs font-semibold mb-1">Seguradora *</label><input id="f_seg" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Destino / Rota</label><input id="f_rota" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-extrabold mb-1 text-rose-700">Pedágio (R$)</label><input id="f_pedagio" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-rose-400 bg-rose-50" /></div><div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Cobrado Seg. (R$)</label><input id="f_valor" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50" /></div><div><label class="block text-[11px] font-extrabold mb-1 text-amber-700">Pago Colab. (R$)</label><input id="f_pago_colab" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-amber-400 bg-amber-50" /></div><div><label class="block text-[11px] font-bold mb-1 text-slate-700">Status Acerto</label><select id="f_status" class="w-full px-3 py-2 text-[12px] font-semibold rounded-lg border border-slate-300"><option value="Pendente">Pendente</option><option value="Pago">Pago</option><option value="Cancelada">Cancelada</option></select></div><div><label class="block text-[11px] font-bold mb-1 text-slate-700">Dt. Pgto (Seguradora)</label><input id="f_datapg" type="date" class="w-full px-3 py-2 text-[12px] rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-bold mb-1 text-blue-700">Dt. PIX (Repasse)</label><input id="f_data_pix" type="date" class="w-full px-3 py-2 text-[12px] font-bold rounded-lg border border-blue-300 bg-blue-50 focus:border-blue-500 focus:bg-white text-blue-900" /></div>`;
         } else if (tab === "mateus") {
           container.innerHTML = `
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mb-1"><span class="text-[10px] font-extrabold text-blue-700 uppercase tracking-widest">📋 Dados Principais</span></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Data Serviço *</label><input id="f_data" type="date" value="${today}" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Nº OS *</label><input id="f_os" type="text" placeholder="126509981" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 font-mono focus:border-blue-500" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Modalidade</label><select id="f_tipo" class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500"><option value="Reboque">Reboque</option><option value="Táxi">Táxi</option><option value="Troca de Pneu">Troca de Pneu</option><option value="Auxiliar de Partida">Auxiliar de Partida</option><option value="Chaveiro">Chaveiro</option></select></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Seguradora *</label><input id="f_seg" type="text" placeholder="Brasil Assistência" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
-            <div class="sm:col-span-2"><label class="block text-[11px] font-semibold mb-1 text-slate-700">Destino / Rota *</label><input id="f_rota" type="text" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mb-1"><span class="text-[10px] font-extrabold text-blue-700 uppercase tracking-widest">📋 Dados Principais</span></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Data Serviço *</label><input id="f_data" type="date" value="${today}" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Nº OS *</label><input id="f_os" type="text" placeholder="126509981" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 font-mono focus:border-blue-500" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Modalidade</label><select id="f_tipo" class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500"><option value="Reboque">Reboque</option><option value="Táxi">Táxi</option><option value="Troca de Pneu">Troca de Pneu</option><option value="Auxiliar de Partida">Auxiliar de Partida</option><option value="Chaveiro">Chaveiro</option></select></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-700">Seguradora *</label><input id="f_seg" type="text" placeholder="Brasil Assistência" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
+                  <div class="sm:col-span-2"><label class="block text-[11px] font-semibold mb-1 text-slate-700">Destino / Rota *</label><input id="f_rota" type="text" required class="w-full px-2 py-2 text-xs rounded-lg border border-slate-300 focus:border-blue-500" /></div>
 
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-amber-600 uppercase tracking-widest">⚙️ Rateio Técnico & Deslocamento</span></div>
-            <div><label class="block text-[11px] font-bold mb-1 text-emerald-700">$ Saída 40km (R$)</label><input id="f_valor_saida" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-emerald-200 bg-emerald-50 font-bold" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Estrada Chão</label><input id="f_km_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Estrada Chão (R$)</label><input id="f_valor_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Excedente</label><input id="f_km_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Excedente (R$)</label><input id="f_valor_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Pago p/ Cliente</label><input id="f_km_pago_cliente" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor HT/HP (R$)</label><input id="f_ht_hp" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Patins (R$)</label><input id="f_patins" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-amber-600 uppercase tracking-widest">⚙️ Rateio Técnico & Deslocamento</span></div>
+                  <div><label class="block text-[11px] font-bold mb-1 text-emerald-700">$ Saída 40km (R$)</label><input id="f_valor_saida" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-emerald-200 bg-emerald-50 font-bold" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Estrada Chão</label><input id="f_km_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Estrada Chão (R$)</label><input id="f_valor_chao" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Excedente</label><input id="f_km_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Excedente (R$)</label><input id="f_valor_exc" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">KM Pago p/ Cliente</label><input id="f_km_pago_cliente" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor HT/HP (R$)</label><input id="f_ht_hp" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Valor Patins (R$)</label><input id="f_patins" type="text" inputmode="decimal" class="calc-input w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
 
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1 flex items-center gap-2">
-               <span class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest">💰 Fechamento Financeiro</span>
-            </div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1 flex items-center gap-2">
+                     <span class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest">💰 Fechamento Financeiro</span>
+                  </div>
 
-            <div><label class="block text-[11px] font-extrabold mb-1 text-blue-700">Total KM Rodado *</label><input id="f_km" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-blue-400 bg-blue-50 focus:border-blue-600 focus:bg-white" /></div>
-            <div><label class="block text-[11px] font-extrabold mb-1 text-rose-700">Pedágio (R$)</label><input id="f_pedagio" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-rose-400 bg-rose-50 focus:border-rose-600 focus:bg-white" /></div>
-            <div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Cobrado Seguradora (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50 focus:border-emerald-600 focus:bg-white text-emerald-900" /></div>
-            <div><label class="block text-[11px] font-extrabold mb-1 text-amber-600">Repasse Matheus (R$) *</label><input id="f_pago_colab" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-amber-400 bg-amber-50 focus:border-amber-600 focus:bg-white text-amber-900" /></div>
-            <div><label class="block text-[11px] font-bold mb-1 text-slate-700">Status</label><select id="f_status" class="w-full px-2 py-2 text-[12px] font-semibold rounded-lg border border-slate-300"><option value="Pendente">A Receber</option><option value="Pago">Pago (Recebido)</option><option value="Cancelada">Cancelada</option></select></div>
-            <div><label class="block text-[11px] font-bold mb-1 text-slate-700">Dt. Pgto (Seguradora)</label><input id="f_datapg" type="date" class="w-full px-2 py-2 text-[12px] font-medium rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-bold mb-1 text-blue-700">Dt. PIX (Repasse)</label><input id="f_data_pix" type="date" class="w-full px-2 py-2 text-[12px] font-bold rounded-lg border border-blue-300 bg-blue-50 focus:border-blue-500 focus:bg-white text-blue-900" /></div>
-          `;
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-blue-700">Total KM Rodado *</label><input id="f_km" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-blue-400 bg-blue-50 focus:border-blue-600 focus:bg-white" /></div>
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-rose-700">Pedágio (R$)</label><input id="f_pedagio" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-rose-400 bg-rose-50 focus:border-rose-600 focus:bg-white" /></div>
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Cobrado Seguradora (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50 focus:border-emerald-600 focus:bg-white text-emerald-900" /></div>
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-amber-600">Repasse Matheus (R$) *</label><input id="f_pago_colab" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-amber-400 bg-amber-50 focus:border-amber-600 focus:bg-white text-amber-900" /></div>
+                  <div><label class="block text-[11px] font-bold mb-1 text-slate-700">Status</label><select id="f_status" class="w-full px-2 py-2 text-[12px] font-semibold rounded-lg border border-slate-300"><option value="Pendente">A Receber</option><option value="Pago">Pago (Recebido)</option><option value="Cancelada">Cancelada</option></select></div>
+                  <div><label class="block text-[11px] font-bold mb-1 text-slate-700">Dt. Pgto (Seguradora)</label><input id="f_datapg" type="date" class="w-full px-2 py-2 text-[12px] font-medium rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-bold mb-1 text-blue-700">Dt. PIX (Repasse)</label><input id="f_data_pix" type="date" class="w-full px-2 py-2 text-[12px] font-bold rounded-lg border border-blue-300 bg-blue-50 focus:border-blue-500 focus:bg-white text-blue-900" /></div>
+                `;
         } else if (tab === "creditos") {
           container.innerHTML = `
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mb-1"><span class="text-[10px] font-extrabold text-blue-700 uppercase tracking-widest">🧾 Dados da Nota Fiscal</span></div>
-            <div><label class="block text-xs font-semibold mb-1">Data Emissão *</label><input id="f_data" type="date" value="${today}" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Seguradora *</label><input id="f_seg" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Nº NF *</label><input id="f_nf" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Valor Bruto (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50" /></div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mb-1"><span class="text-[10px] font-extrabold text-blue-700 uppercase tracking-widest">🧾 Dados da Nota Fiscal</span></div>
+                  <div><label class="block text-xs font-semibold mb-1">Data Emissão *</label><input id="f_data" type="date" value="${today}" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
+                  <div><label class="block text-xs font-semibold mb-1">Seguradora *</label><input id="f_seg" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
+                  <div><label class="block text-xs font-semibold mb-1">Nº NF *</label><input id="f_nf" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
+                  <div><label class="block text-[11px] font-extrabold mb-1 text-emerald-700">Valor Bruto (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-emerald-500 bg-emerald-50" /></div>
 
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-rose-600 uppercase tracking-widest">🛣️ Controle de Pedágios (Opcional)</span></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Recibo Pedágio</label><input id="f_recibo_pedagio" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Vlr. Pedágio (R$)</label><input id="f_valor_pedagio" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Dt. Pedágio</label><input id="f_data_pedagio" type="date" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
-            <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Pedágio Recebido?</label><select id="f_pedagio_recebido" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 font-medium"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-rose-600 uppercase tracking-widest">🛣️ Controle de Pedágios (Opcional)</span></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Recibo Pedágio</label><input id="f_recibo_pedagio" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Vlr. Pedágio (R$)</label><input id="f_valor_pedagio" type="text" inputmode="decimal" class="calc-input w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Dt. Pedágio</label><input id="f_data_pedagio" type="date" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50" /></div>
+                  <div><label class="block text-[11px] font-semibold mb-1 text-slate-500">Pedágio Recebido?</label><select id="f_pedagio_recebido" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 font-medium"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
 
-            <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest">💰 Acompanhamento e Baixa</span></div>
-            <div><label class="block text-xs font-semibold mb-1">Situação</label><select id="f_status" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"><option value="A Receber">A Receber</option><option value="Pago">Pago</option><option value="Cancelada">Cancelada</option></select></div>
-            <div><label class="block text-xs font-semibold mb-1 text-amber-700">Previsão Pgto (Opcional)</label><input id="f_previsao" type="date" class="w-full px-3 py-2 text-xs rounded-lg border border-amber-300" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Observações</label><input id="f_obs_extra" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1 text-emerald-700">Data Pagamento (Baixa)</label><input id="f_datapg" type="date" class="w-full px-3 py-2 text-xs rounded-lg border border-emerald-300" /></div>
-          `;
+                  <div class="sm:col-span-2 border-b border-slate-200 pb-2 mt-2 mb-1"><span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest">💰 Acompanhamento e Baixa</span></div>
+                  <div><label class="block text-xs font-semibold mb-1">Situação</label><select id="f_status" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"><option value="A Receber">A Receber</option><option value="Pago">Pago</option><option value="Cancelada">Cancelada</option></select></div>
+                  <div><label class="block text-xs font-semibold mb-1 text-amber-700">Previsão Pgto (Opcional)</label><input id="f_previsao" type="date" class="w-full px-3 py-2 text-xs rounded-lg border border-amber-300" /></div>
+                  <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Observações</label><input id="f_obs_extra" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div>
+                  <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1 text-emerald-700">Data Pagamento (Baixa)</label><input id="f_datapg" type="date" class="w-full px-3 py-2 text-xs rounded-lg border border-emerald-300" /></div>
+                `;
         } else if (tab === "despesas") {
           container.innerHTML = `<div><label class="block text-xs font-semibold mb-1">Data Emissão *</label><input id="f_data" type="date" value="${today}" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-xs font-semibold mb-1">Categoria *</label><select id="f_cat" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"><option value="1. Combustível / Abastecimento">1. Combustível / Abastecimento</option><option value="2. Manutenção / Pneus / Frota">2. Manutenção / Pneus / Frota</option><option value="3. Pedágio / Tag Veloe">3. Pedágio / Tag Veloe</option><option value="4. Repasse a Parceiros / Terceiros">4. Repasse a Parceiros / Terceiros</option><option value="5. Fixas Escritório / Contador / Luz / Vivo">5. Fixas Escritório / Contador / Luz / Vivo</option><option value="6. Pessoal / INSS / Guia MEI">6. Pessoal / INSS / Guia MEI</option><option value="7. Impostos / Parcelamentos / IPVA / Seguro">7. Impostos / Parcelamentos / IPVA / Seguro</option><option value="8. Financiamentos / Pronampe / BNDES / Bancos">8. Financiamentos / Pronampe / BNDES / Bancos</option></select></div><div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Descrição *</label><input id="f_desc" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Entidade Pagadora / Fornecedor</label><input id="f_forn" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300" /></div><div><label class="block text-[11px] font-extrabold mb-1 text-rose-700">Valor Pago (R$) *</label><input id="f_valor" type="text" inputmode="decimal" required class="calc-input w-full px-3 py-2 text-[13px] font-bold rounded-lg border border-rose-400 bg-rose-50 text-rose-900" /></div><div><label class="block text-[11px] font-bold mb-1 text-slate-700">Status</label><select id="f_status" class="w-full px-3 py-2 text-[12px] font-semibold rounded-lg border border-slate-300"><option value="A Pagar">A Pagar</option><option value="Pago">Pago</option></select></div><div class="sm:col-span-2"><label class="block text-[11px] font-bold mb-1 text-slate-700">Data Pagamento (Baixa)</label><input id="f_datapg" type="date" class="w-full px-3 py-2 text-[12px] rounded-lg border border-slate-300" /></div>`;
         } else if (tab === "mei_fabio" || tab === "mei_silvia") {
@@ -5049,7 +5078,7 @@
       function getNum(id) {
         const el = document.getElementById(id);
         if (!el || !el.value) return 0;
-        return Number(el.value.replace(/\./g, "").replace(",", ".")) || 0;
+        return parseBRNumber(el.value);
       }
 
       function updateLiveFormulaPreview() {
@@ -5094,15 +5123,15 @@
         container.innerHTML = state.siteQueue
           .map(
             (item) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2"><span class="font-bold text-xs text-slate-900">${item.nome_cliente}</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">${item.tipo_ocorrencia}</span></div>
-              <p class="text-xs text-slate-600 mt-0.5">${item.veiculo_modelo || ""} • <strong>Origem:</strong> ${item.local_origem} → ${item.local_destino || "A definir"}</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">WhatsApp: ${item.telefone_whatsapp} • ${item.criado_em}</p>
-            </div>
-            <button type="button" data-convert-id="${item.id}" class="btn-convert-os px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm">＋ Gerar OS no Topo</button>
-          </div>
-        `,
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2"><span class="font-bold text-xs text-slate-900">${item.nome_cliente}</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">${item.tipo_ocorrencia}</span></div>
+                    <p class="text-xs text-slate-600 mt-0.5">${item.veiculo_modelo || ""} • <strong>Origem:</strong> ${item.local_origem} → ${item.local_destino || "A definir"}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">WhatsApp: ${item.telefone_whatsapp} • ${item.criado_em}</p>
+                  </div>
+                  <button type="button" data-convert-id="${item.id}" class="btn-convert-os px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm">＋ Gerar OS no Topo</button>
+                </div>
+              `,
           )
           .join("");
 
@@ -5500,7 +5529,7 @@
         safeAddListener("calcCenario", "change", (e) => {
           const margemInput = document.getElementById("calcMargem");
           if (margemInput) {
-            margemInput.value = e.target.value;
+            margemInput.value = formatBRInput(e.target.value, 2);
             atualizarCalculadoraParceiros();
           }
         });
@@ -6598,6 +6627,11 @@
           );
         });
 
+        safeAddListener(
+          "sim_empresa_fonte_27",
+          "change",
+          calcularSimulacaoSimples27,
+        );
         safeAddListener("sim_anexo_27", "change", calcularSimulacaoSimples27);
         safeAddListener("sim_rbt12_27", "input", calcularSimulacaoSimples27);
         safeAddListener("sim_mes_27", "input", calcularSimulacaoSimples27);
