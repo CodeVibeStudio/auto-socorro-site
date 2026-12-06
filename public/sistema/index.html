@@ -2996,22 +2996,34 @@
 
         const ctxBox = document.getElementById("sim_contexto_27");
         if (ctxBox) {
+          const metaSim = window._ultimoResumoSim27 || null;
           if (fonteKey === "ltda") {
+            const extraJanela =
+              metaSim && metaSim.fonte === "ltda"
+                ? ` Base puxada: <strong>${metaSim.mesesQtd}</strong> mês(es) com movimento na janela de 12 meses anteriores.`
+                : "";
             ctxBox.className =
               "p-3 rounded-xl border text-[11px] leading-relaxed bg-slate-50 border-slate-200 text-slate-700";
-            ctxBox.innerHTML =
-              "<strong>Contexto LTDA — Silvio Amadeu Boalento &amp; Cia Ltda (CNPJ 19.481.019/0001-25):</strong> Enquadramento principal em Simples Nacional (Anexo III para serviços/reboque/locação, com CNAEs secundários incluindo comércio de peças/pneus e oficinas). A simulação projeta alíquota efetiva e partilha CBS/IBS para 2027–2028.";
+            ctxBox.innerHTML = `<strong>Contexto LTDA — Silvio Amadeu Boalento &amp; Cia Ltda (CNPJ 19.481.019/0001-25):</strong> Enquadramento principal em Simples Nacional (Anexo III para serviços/reboque/locação, com CNAEs secundários incluindo comércio de peças/pneus e oficinas). Critério de apuração: 12 meses anteriores (RBT12) e projeção de partilha CBS/IBS para 2027–2028.${extraJanela}`;
           } else {
             const isFabio = fonteKey === "mei_fabio";
             const nomeEmpresa = isFabio ? "MEI Fábio" : "MEI Silvia";
             const cnpjEmpresa = isFabio
               ? "39.445.210/0001-29"
               : "57.734.321/0001-37";
+            const teto26 = getLimiteMeiPorAno("2026");
             const teto27 = getLimiteMeiPorAno("2027");
             const teto28 = getLimiteMeiPorAno("2028");
+            const pctTeto26 = ((rbt12 / Math.max(teto26, 1)) * 100)
+              .toFixed(1)
+              .replace(".", ",");
+            const extraAno =
+              metaSim && metaSim.fonte === fonteKey
+                ? ` Acumulado no ano-calendário <strong>${metaSim.anoRef}</strong> (jan–dez): <strong>${pctTeto26}%</strong> do teto de ${formatBRL(teto26)} em <strong>${metaSim.mesesQtd}</strong> mês(es) com movimento.`
+                : ` Referência atual do valor RBT12 frente ao teto de ${formatBRL(teto26)} (2026): <strong>${pctTeto26}%</strong>.`;
             ctxBox.className =
               "p-3 rounded-xl border text-[11px] leading-relaxed bg-amber-50 border-amber-200 text-amber-950";
-            ctxBox.innerHTML = `<strong>Atenção — Cenário de Transição / Simulação ME (${nomeEmpresa} • CNPJ ${cnpjEmpresa}):</strong> Na operação regular como MEI, o recolhimento mensal segue pelo SIMEI (sujeito aos tetos configurados de ${formatBRL(teto27)} em 2027 e ${formatBRL(teto28)} em 2028, com tolerância de +20%). Os valores abaixo simulam como ficariam o DAS e a partilha CBS/IBS (2027–2028) caso o CNPJ migre ou seja desenquadrado para Microempresa (ME).`;
+            ctxBox.innerHTML = `<strong>Atenção — Cenário de Transição / Simulação ME (${nomeEmpresa} • CNPJ ${cnpjEmpresa}):</strong> O MEI é apurado por <strong>ano-calendário (jan–dez)</strong> via SIMEI (tetos configurados: ${formatBRL(teto26)} em 2026, ${formatBRL(teto27)} em 2027 e ${formatBRL(teto28)} em 2028, com tolerância de +20%).${extraAno} Os valores abaixo simulam como ficariam o DAS e a partilha CBS/IBS (2027–2028) caso o CNPJ migre ou seja desenquadrado para Microempresa (ME).`;
           }
         }
 
@@ -3178,6 +3190,9 @@
           inp.addEventListener("blur", () => {
             if (String(inp.value).trim() === "") return;
             inp.value = formatBRInput(inp.value, dec);
+            if (inp.id === "sim_rbt12_27" || inp.id === "sim_mes_27") {
+              calcularSimulacaoSimples27();
+            }
           });
         });
       }
@@ -6576,54 +6591,84 @@
             return;
           }
 
-          // Janela dos últimos 12 meses (início do mês 11 meses atrás até o fim do mês atual)
           const hoje = new Date();
-          const corteInicio = new Date(
+          const anoAtualStr = String(hoje.getFullYear());
+          // Últimos 12 meses anteriores ao mês atual (ex.: em dez/2026 -> dez/2025 a nov/2026)
+          const inicio12Anteriores = new Date(
             hoje.getFullYear(),
-            hoje.getMonth() - 11,
+            hoje.getMonth() - 12,
             1,
           );
-          const isoCorte = corteInicio.toISOString().slice(0, 10);
+          const fim12Anteriores = new Date(
+            hoje.getFullYear(),
+            hoje.getMonth(),
+            0,
+          );
+          const isoInicio12 = inicio12Anteriores.toISOString().slice(0, 10);
+          const isoFim12 = fim12Anteriores.toISOString().slice(0, 10);
 
-          let rbt12 = 0;
+          let totalBase = 0;
           const mesesComMovimento = new Set();
+          let criterioLabel = "";
 
-          registrosAtivos.forEach((r) => {
-            const dt = String(r[cfgFonte.campoData] || "").slice(0, 10);
-            if (dt >= isoCorte) {
-              rbt12 += Number(r[cfgFonte.campoValor]) || 0;
-              mesesComMovimento.add(dt.slice(0, 7));
+          if (fonte === "ltda") {
+            criterioLabel = "12 meses anteriores";
+            registrosAtivos.forEach((r) => {
+              const dt = String(r[cfgFonte.campoData] || "").slice(0, 10);
+              if (dt >= isoInicio12 && dt <= isoFim12) {
+                totalBase += Number(r[cfgFonte.campoValor]) || 0;
+                mesesComMovimento.add(dt.slice(0, 7));
+              }
+            });
+
+            // Fallback caso não haja lançamentos na janela anterior: usa os últimos 12 meses até hoje
+            if (totalBase === 0) {
+              const isoCorteAtual = new Date(
+                hoje.getFullYear(),
+                hoje.getMonth() - 11,
+                1,
+              )
+                .toISOString()
+                .slice(0, 10);
+              registrosAtivos.forEach((r) => {
+                const dt = String(r[cfgFonte.campoData] || "").slice(0, 10);
+                if (dt >= isoCorteAtual) {
+                  totalBase += Number(r[cfgFonte.campoValor]) || 0;
+                  mesesComMovimento.add(dt.slice(0, 7));
+                }
+              });
             }
-          });
-
-          // Fallback: se não houver movimento na janela exata de 12 meses, usa os 12 lançamentos mais recentes daquele CNPJ
-          if (rbt12 === 0) {
-            const ordenados = [...registrosAtivos].sort((a, b) =>
-              String(b[cfgFonte.campoData]).localeCompare(
-                String(a[cfgFonte.campoData]),
-              ),
-            );
-            const ultimos = ordenados.slice(0, 12);
-            rbt12 = ultimos.reduce(
-              (acc, r) => acc + (Number(r[cfgFonte.campoValor]) || 0),
-              0,
-            );
-            ultimos.forEach((r) =>
-              mesesComMovimento.add(String(r[cfgFonte.campoData]).slice(0, 7)),
-            );
+          } else {
+            const anoSelecionado =
+              document.getElementById("meiYearSelect")?.value || anoAtualStr;
+            criterioLabel = `Ano-calendário ${anoSelecionado} (jan–dez)`;
+            registrosAtivos.forEach((r) => {
+              const dt = String(r[cfgFonte.campoData] || "").slice(0, 10);
+              if (dt.substring(0, 4) === anoSelecionado) {
+                totalBase += Number(r[cfgFonte.campoValor]) || 0;
+                mesesComMovimento.add(dt.slice(0, 7));
+              }
+            });
           }
 
           const divisorMeses = Math.max(mesesComMovimento.size, 1);
-          const mediaMes = Number((rbt12 / divisorMeses).toFixed(2));
+          const mediaMes = Number((totalBase / divisorMeses).toFixed(2));
+
+          window._ultimoResumoSim27 = {
+            fonte,
+            anoRef: anoAtualStr,
+            mesesQtd: mesesComMovimento.size,
+            criterio: criterioLabel,
+          };
 
           const inpRbt = document.getElementById("sim_rbt12_27");
           const inpMes = document.getElementById("sim_mes_27");
-          if (inpRbt) inpRbt.value = formatBRInput(rbt12, 2);
+          if (inpRbt) inpRbt.value = formatBRInput(totalBase, 2);
           if (inpMes) inpMes.value = formatBRInput(mediaMes, 2);
 
           calcularSimulacaoSimples27();
           showToast(
-            `📥 ${cfgFonte.rotulo}: RBT12 ${formatBRL(rbt12)} • Média/mês ${formatBRL(mediaMes)}`,
+            `📥 ${cfgFonte.rotulo} (${criterioLabel}): ${formatBRL(totalBase)} • Média (${divisorMeses}m): ${formatBRL(mediaMes)}`,
           );
         });
 
