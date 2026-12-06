@@ -1643,6 +1643,84 @@
             <!-- Renderizado dinamicamente pelo JS -->
           </form>
         </div>
+
+        <!-- SIMULADOR DE ALÍQUOTA EFETIVA E PARTILHA CBS/IBS (2027–2028) -->
+        <div
+          id="simuladorSimples2027"
+          class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4"
+        >
+          <div
+            class="border-b border-slate-200 pb-3 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">
+                Simulador Simples Nacional &amp; Partilha CBS/IBS (Vigência
+                2027–2028)
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Projeção de alíquota efetiva e partilha tributária (incluindo
+                CBS e IBS) para simulação de cenário ME em 2027/2028.
+              </p>
+            </div>
+            <span
+              class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+            >
+              Anexos I a V • 2027–2028
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                Anexo / Enquadramento (2027–2028)
+              </label>
+              <select
+                id="sim_anexo_27"
+                class="w-full px-3 py-2 text-xs font-bold rounded-lg bg-slate-50 border border-slate-300 text-slate-800 focus:border-indigo-500"
+              >
+                <option value="anexo3" selected>
+                  Anexo III — Serviços / Locação / Fator r ≥ 28%
+                </option>
+                <option value="anexo5">
+                  Anexo V — Serviços inc. V (Fator r &lt; 28%)
+                </option>
+                <option value="anexo4">Anexo IV — Serviços inc. IV</option>
+                <option value="anexo1">Anexo I — Comércio</option>
+                <option value="anexo2">Anexo II — Indústria</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                Receita Bruta Acumulada 12 Meses — RBT12 (R$)
+              </label>
+              <input
+                id="sim_rbt12_27"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value="140000"
+                class="w-full px-3 py-2 text-xs font-bold rounded-lg bg-slate-50 border border-slate-300 text-slate-800 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                Receita Bruta do Mês (R$)
+              </label>
+              <input
+                id="sim_mes_27"
+                type="number"
+                step="0.01"
+                min="0"
+                value="12000"
+                class="w-full px-3 py-2 text-xs font-bold rounded-lg bg-slate-50 border border-slate-300 text-slate-800 focus:border-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div id="sim_resultado_27" class="space-y-3"></div>
+        </div>
       </section>
 
       <!-- VIEW SITE: INTEGRAÇÃO E DESPACHO -->
@@ -2413,6 +2491,584 @@
         if (y === "2027") return Number(p.limite_anual_mei_2027) || 81000;
         if (y === "2026") return Number(p.limite_anual_mei) || 81000;
         return 81000; // Anos históricos (2021–2025) preservados no teto legal de R$ 81.000,00
+      }
+
+      const TABELAS_SIMPLES_27_28 = {
+        anexo1: {
+          nome: "Anexo I — Comércio (2027–2028)",
+          faixas: [
+            {
+              max: 180000,
+              aliq: 0.04,
+              ded: 0,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 15.33,
+                CPP: 41.5,
+                ICMS: 34.0,
+                IBS: 0.17,
+              },
+            },
+            {
+              max: 360000,
+              aliq: 0.073,
+              ded: 5940,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 15.33,
+                CPP: 41.5,
+                ICMS: 34.0,
+                IBS: 0.17,
+              },
+            },
+            {
+              max: 720000,
+              aliq: 0.095,
+              ded: 13860,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 15.33,
+                CPP: 42.0,
+                ICMS: 33.5,
+                IBS: 0.17,
+              },
+            },
+            {
+              max: 1800000,
+              aliq: 0.107,
+              ded: 22500,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 15.33,
+                CPP: 42.0,
+                ICMS: 33.5,
+                IBS: 0.17,
+              },
+            },
+            {
+              max: 3600000,
+              aliq: 0.143,
+              ded: 87300,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 15.33,
+                CPP: 42.0,
+                ICMS: 33.5,
+                IBS: 0.17,
+              },
+            },
+            {
+              max: 4800000,
+              aliq: 0.189,
+              ded: 378000,
+              partilha: {
+                IRPJ: 13.58,
+                CSLL: 10.06,
+                CBS: 34.02,
+                CPP: 42.34,
+                ICMS: 0,
+                IBS: 0,
+              },
+              supra5: {
+                aliq: 0.143,
+                ded: 87300,
+                icmsFatia: 33.5,
+                ibsFatia: 0.17,
+              },
+            },
+          ],
+        },
+        anexo2: {
+          nome: "Anexo II — Indústria (2027–2028)",
+          faixas: [
+            {
+              max: 180000,
+              aliq: 0.045,
+              ded: 0,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 13.85,
+                CPP: 37.5,
+                IPI: 7.5,
+                ICMS: 32.0,
+                IBS: 0.15,
+              },
+            },
+            {
+              max: 360000,
+              aliq: 0.078,
+              ded: 5940,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 13.85,
+                CPP: 37.5,
+                IPI: 7.5,
+                ICMS: 32.0,
+                IBS: 0.15,
+              },
+            },
+            {
+              max: 720000,
+              aliq: 0.1,
+              ded: 13860,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 13.85,
+                CPP: 37.5,
+                IPI: 7.5,
+                ICMS: 32.0,
+                IBS: 0.15,
+              },
+            },
+            {
+              max: 1800000,
+              aliq: 0.112,
+              ded: 22500,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 13.85,
+                CPP: 37.5,
+                IPI: 7.5,
+                ICMS: 32.0,
+                IBS: 0.15,
+              },
+            },
+            {
+              max: 3600000,
+              aliq: 0.147,
+              ded: 85500,
+              partilha: {
+                IRPJ: 5.5,
+                CSLL: 3.5,
+                CBS: 13.85,
+                CPP: 37.5,
+                IPI: 7.5,
+                ICMS: 32.0,
+                IBS: 0.15,
+              },
+            },
+            {
+              max: 4800000,
+              aliq: 0.299,
+              ded: 720000,
+              partilha: {
+                IRPJ: 8.53,
+                CSLL: 7.53,
+                CBS: 25.22,
+                CPP: 23.59,
+                IPI: 35.13,
+                ICMS: 0,
+                IBS: 0,
+              },
+              supra5: {
+                aliq: 0.147,
+                ded: 85500,
+                icmsFatia: 32.0,
+                ibsFatia: 0.15,
+              },
+            },
+          ],
+        },
+        anexo3: {
+          nome: "Anexo III — Serviços / Locação / Fator r ≥ 28% (2027–2028)",
+          faixas: [
+            {
+              max: 180000,
+              aliq: 0.06,
+              ded: 0,
+              partilha: {
+                IRPJ: 4.0,
+                CSLL: 3.5,
+                CBS: 15.43,
+                CPP: 43.4,
+                ISS: 33.5,
+                IBS: 0.17,
+              },
+            },
+            {
+              max: 360000,
+              aliq: 0.112,
+              ded: 9360,
+              partilha: {
+                IRPJ: 4.0,
+                CSLL: 3.5,
+                CBS: 16.91,
+                CPP: 43.4,
+                ISS: 32.0,
+                IBS: 0.19,
+              },
+            },
+            {
+              max: 720000,
+              aliq: 0.135,
+              ded: 17640,
+              partilha: {
+                IRPJ: 4.0,
+                CSLL: 3.5,
+                CBS: 16.41,
+                CPP: 43.4,
+                ISS: 32.5,
+                IBS: 0.19,
+              },
+            },
+            {
+              max: 1800000,
+              aliq: 0.16,
+              ded: 35640,
+              partilha: {
+                IRPJ: 4.0,
+                CSLL: 3.5,
+                CBS: 16.41,
+                CPP: 43.4,
+                ISS: 32.5,
+                IBS: 0.19,
+              },
+            },
+            {
+              max: 3600000,
+              aliq: 0.21,
+              ded: 125640,
+              partilha: {
+                IRPJ: 4.0,
+                CSLL: 3.5,
+                CBS: 15.43,
+                CPP: 43.4,
+                ISS: 33.5,
+                IBS: 0.17,
+              },
+              issCap: 0.05,
+              issTrigger: 0.1492537,
+              issOverride: {
+                IRPJ: 6.02,
+                CSLL: 5.26,
+                CBS: 23.2,
+                CPP: 65.26,
+                IBS: 0.26,
+              },
+            },
+            {
+              max: 4800000,
+              aliq: 0.329,
+              ded: 648000,
+              partilha: {
+                IRPJ: 35.09,
+                CSLL: 15.04,
+                CBS: 19.29,
+                CPP: 30.58,
+                ISS: 0,
+                IBS: 0,
+              },
+              supra5: {
+                aliq: 0.21,
+                ded: 125640,
+                issFatia: 33.5,
+                ibsFatia: 0.17,
+              },
+            },
+          ],
+        },
+        anexo4: {
+          nome: "Anexo IV — Serviços inc. IV (2027–2028)",
+          faixas: [
+            {
+              max: 180000,
+              aliq: 0.045,
+              ded: 0,
+              partilha: {
+                IRPJ: 18.8,
+                CSLL: 15.2,
+                CBS: 21.26,
+                ISS: 44.5,
+                IBS: 0.24,
+              },
+            },
+            {
+              max: 360000,
+              aliq: 0.09,
+              ded: 8100,
+              partilha: {
+                IRPJ: 19.8,
+                CSLL: 15.2,
+                CBS: 24.73,
+                ISS: 40.0,
+                IBS: 0.27,
+              },
+            },
+            {
+              max: 720000,
+              aliq: 0.102,
+              ded: 12420,
+              partilha: {
+                IRPJ: 15.2,
+                CSLL: 20.8,
+                CBS: 23.74,
+                ISS: 40.0,
+                IBS: 0.26,
+              },
+            },
+            {
+              max: 1800000,
+              aliq: 0.14,
+              ded: 39780,
+              partilha: {
+                IRPJ: 19.2,
+                CSLL: 17.8,
+                CBS: 22.75,
+                ISS: 40.0,
+                IBS: 0.25,
+              },
+            },
+            {
+              max: 3600000,
+              aliq: 0.22,
+              ded: 183780,
+              partilha: {
+                IRPJ: 18.8,
+                CSLL: 19.2,
+                CBS: 21.76,
+                ISS: 40.0,
+                IBS: 0.24,
+              },
+              issCap: 0.05,
+              issTrigger: 0.125,
+              issOverride: { IRPJ: 31.33, CSLL: 32.0, CBS: 36.27, IBS: 0.4 },
+            },
+            {
+              max: 4800000,
+              aliq: 0.329,
+              ded: 828000,
+              partilha: { IRPJ: 21.59, CSLL: 53.71, CBS: 24.7, ISS: 0, IBS: 0 },
+              supra5: {
+                aliq: 0.22,
+                ded: 183780,
+                issFatia: 40.0,
+                ibsFatia: 0.24,
+              },
+            },
+          ],
+        },
+        anexo5: {
+          nome: "Anexo V — Serviços inc. V / Fator r < 28% (2027–2028)",
+          faixas: [
+            {
+              max: 180000,
+              aliq: 0.155,
+              ded: 0,
+              partilha: {
+                IRPJ: 25.0,
+                CSLL: 15.0,
+                CBS: 16.96,
+                CPP: 28.85,
+                ISS: 14.0,
+                IBS: 0.19,
+              },
+            },
+            {
+              max: 360000,
+              aliq: 0.18,
+              ded: 4500,
+              partilha: {
+                IRPJ: 23.0,
+                CSLL: 15.0,
+                CBS: 16.96,
+                CPP: 27.85,
+                ISS: 17.0,
+                IBS: 0.19,
+              },
+            },
+            {
+              max: 720000,
+              aliq: 0.195,
+              ded: 9900,
+              partilha: {
+                IRPJ: 24.0,
+                CSLL: 15.0,
+                CBS: 17.95,
+                CPP: 23.85,
+                ISS: 19.0,
+                IBS: 0.2,
+              },
+            },
+            {
+              max: 1800000,
+              aliq: 0.205,
+              ded: 17100,
+              partilha: {
+                IRPJ: 21.0,
+                CSLL: 15.0,
+                CBS: 18.94,
+                CPP: 23.85,
+                ISS: 21.0,
+                IBS: 0.21,
+              },
+            },
+            {
+              max: 3600000,
+              aliq: 0.23,
+              ded: 62100,
+              partilha: {
+                IRPJ: 23.0,
+                CSLL: 12.5,
+                CBS: 16.96,
+                CPP: 23.85,
+                ISS: 23.5,
+                IBS: 0.19,
+              },
+            },
+            {
+              max: 4800000,
+              aliq: 0.304,
+              ded: 540000,
+              partilha: {
+                IRPJ: 35.1,
+                CSLL: 15.54,
+                CBS: 19.78,
+                CPP: 29.58,
+                ISS: 0,
+                IBS: 0,
+              },
+              supra5: {
+                aliq: 0.23,
+                ded: 62100,
+                issFatia: 23.5,
+                ibsFatia: 0.19,
+              },
+            },
+          ],
+        },
+      };
+
+      function calcularSimulacaoSimples27() {
+        const box = document.getElementById("sim_resultado_27");
+        if (!box) return;
+
+        const anexoKey =
+          document.getElementById("sim_anexo_27")?.value || "anexo3";
+        const rbt12 = Math.max(
+          Number(document.getElementById("sim_rbt12_27")?.value) || 0,
+          0.01,
+        );
+        const recMes = Math.max(
+          Number(document.getElementById("sim_mes_27")?.value) || 0,
+          0,
+        );
+
+        const anexo =
+          TABELAS_SIMPLES_27_28[anexoKey] || TABELAS_SIMPLES_27_28.anexo3;
+        let idx = anexo.faixas.findIndex((f) => rbt12 <= f.max);
+        if (idx === -1) idx = anexo.faixas.length - 1;
+        const faixa = anexo.faixas[idx];
+
+        const aliqEfetiva = Math.max(
+          (rbt12 * faixa.aliq - faixa.ded) / rbt12,
+          0,
+        );
+        const dasMes = recMes * aliqEfetiva;
+
+        const tributosPct = {};
+        const tributosValor = {};
+
+        if (idx === 5 && faixa.supra5) {
+          const s = faixa.supra5;
+          const baseSupra = Math.max(rbt12 * s.aliq - s.ded, 0) / rbt12;
+          const icmsEf = s.icmsFatia ? baseSupra * (s.icmsFatia / 100) : 0;
+          const issEf = s.issFatia ? baseSupra * (s.issFatia / 100) : 0;
+          const ibsEf = s.ibsFatia ? baseSupra * (s.ibsFatia / 100) : 0;
+
+          Object.entries(faixa.partilha).forEach(([k, pctFatia]) => {
+            if (k === "ICMS") {
+              tributosPct[k] = icmsEf * 100;
+            } else if (k === "ISS") {
+              tributosPct[k] = issEf * 100;
+            } else if (k === "IBS") {
+              tributosPct[k] = ibsEf * 100;
+            } else {
+              tributosPct[k] = aliqEfetiva * pctFatia;
+            }
+          });
+        } else if (
+          faixa.issCap &&
+          faixa.issTrigger &&
+          aliqEfetiva > faixa.issTrigger
+        ) {
+          const excedente = Math.max(aliqEfetiva - faixa.issCap, 0);
+          tributosPct.ISS = faixa.issCap * 100;
+          Object.entries(faixa.issOverride).forEach(([k, fator]) => {
+            tributosPct[k] = excedente * fator;
+          });
+        } else {
+          Object.entries(faixa.partilha).forEach(([k, pctFatia]) => {
+            tributosPct[k] = aliqEfetiva * (pctFatia / 100) * 100;
+          });
+        }
+
+        let somaPctEf = 0;
+        Object.keys(tributosPct).forEach((k) => {
+          const pct = Number(tributosPct[k]) || 0;
+          tributosPct[k] = pct;
+          tributosValor[k] = recMes * (pct / 100);
+          somaPctEf += pct;
+        });
+
+        const cbsPlusIbsValor =
+          (tributosValor.CBS || 0) + (tributosValor.IBS || 0);
+        const cbsPlusIbsPct = (tributosPct.CBS || 0) + (tributosPct.IBS || 0);
+
+        const cardsHtml = Object.keys(tributosPct)
+          .filter((k) => tributosPct[k] > 0 || k === "CBS" || k === "IBS")
+          .map((k) => {
+            const destaque =
+              k === "CBS" || k === "IBS"
+                ? "bg-indigo-50/80 border-indigo-200 text-indigo-950"
+                : "bg-slate-50 border-slate-200 text-slate-800";
+            return `
+              <div class="p-2.5 rounded-lg border ${destaque}">
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide">
+                  <span>${k}</span>
+                  <span>${tributosPct[k].toFixed(2)}% ef.</span>
+                </div>
+                <div class="text-sm font-extrabold mt-1">${formatBRL(tributosValor[k] || 0)}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-slate-900 text-white">
+              <span class="text-[10px] uppercase font-bold text-slate-400 block">Alíquota Efetiva</span>
+              <span class="text-lg font-extrabold text-amber-400 mt-0.5 block">${(aliqEfetiva * 100).toFixed(2)}%</span>
+              <span class="text-[10px] text-slate-300 block">${idx + 1}ª Faixa • Nom. ${(faixa.aliq * 100).toFixed(2)}%</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="text-[10px] uppercase font-bold text-emerald-700 block">DAS Estimado (Mês)</span>
+              <span class="text-lg font-extrabold text-emerald-900 mt-0.5 block">${formatBRL(dasMes)}</span>
+              <span class="text-[10px] text-emerald-700 block">Sobre receita de ${formatBRL(recMes)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+              <span class="text-[10px] uppercase font-bold text-indigo-700 block">CBS + IBS (Mês)</span>
+              <span class="text-lg font-extrabold text-indigo-950 mt-0.5 block">${formatBRL(cbsPlusIbsValor)}</span>
+              <span class="text-[10px] text-indigo-700 block">${cbsPlusIbsPct.toFixed(2)}% efetivo combinado</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] uppercase font-bold text-slate-500 block">Parcela a Deduzir</span>
+              <span class="text-lg font-extrabold text-slate-800 mt-0.5 block">${formatBRL(faixa.ded)}</span>
+              <span class="text-[10px] text-slate-500 block">Soma partilha: ${somaPctEf.toFixed(2)}%</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            ${cardsHtml}
+          </div>
+        `;
       }
 
       // FORMATADORES E UTILITÁRIOS
@@ -5750,6 +6406,11 @@
             showToast("Código HTML copiado!");
           } catch (err) {}
         });
+
+        safeAddListener("sim_anexo_27", "change", calcularSimulacaoSimples27);
+        safeAddListener("sim_rbt12_27", "input", calcularSimulacaoSimples27);
+        safeAddListener("sim_mes_27", "input", calcularSimulacaoSimples27);
+        calcularSimulacaoSimples27();
 
         safeAddListener("btnBackupJSON", "click", () => {
           const backup = {
