@@ -1662,11 +1662,34 @@
                 CBS e IBS) para simulação de cenário ME em 2027/2028.
               </p>
             </div>
-            <span
-              class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
-            >
-              Anexos I a V • 2027–2028
-            </span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select
+                id="sim_empresa_fonte_27"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 cursor-pointer focus:border-indigo-500"
+                title="Escolha qual CNPJ usar como base para puxar o RBT12 e a média mensal"
+              >
+                <option value="ltda" selected>LTDA (19.481.019/0001-25)</option>
+                <option value="mei_fabio">
+                  MEI Fábio (39.445.210/0001-29)
+                </option>
+                <option value="mei_silvia">
+                  MEI Silvia (57.734.321/0001-37)
+                </option>
+              </select>
+              <button
+                id="btnPuxarDadosSim27"
+                type="button"
+                class="px-3 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition flex items-center gap-1"
+                title="Preenche RBT12 (últimos 12 meses) e média mensal com base no CNPJ selecionado"
+              >
+                <span>📥</span> Puxar RBT12 / Média das NFs
+              </button>
+              <span
+                class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+              >
+                Anexos I a V • 2027–2028
+              </span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -6405,6 +6428,101 @@
             document.body.removeChild(ta);
             showToast("Código HTML copiado!");
           } catch (err) {}
+        });
+
+        safeAddListener("btnPuxarDadosSim27", "click", () => {
+          const fonte =
+            document.getElementById("sim_empresa_fonte_27")?.value || "ltda";
+
+          const mapaFontes = {
+            ltda: {
+              rotulo: "LTDA (19.481.019/0001-25)",
+              lista: state.creditos || [],
+              campoData: "data_credito",
+              campoValor: "valor_bruto",
+            },
+            mei_fabio: {
+              rotulo: "MEI Fábio (39.445.210/0001-29)",
+              lista: state.mei_fabio || [],
+              campoData: "data_servico",
+              campoValor: "valor",
+            },
+            mei_silvia: {
+              rotulo: "MEI Silvia (57.734.321/0001-37)",
+              lista: state.mei_silvia || [],
+              campoData: "data_servico",
+              campoValor: "valor",
+            },
+          };
+
+          const cfgFonte = mapaFontes[fonte] || mapaFontes.ltda;
+
+          const registrosAtivos = cfgFonte.lista.filter((item) => {
+            const sit = String(item.situacao || item.status_pagamento || "")
+              .toLowerCase()
+              .trim();
+            const obs = String(item.observacoes || "").toLowerCase();
+            if (sit === "cancelada" || obs.includes("situação: cancelada"))
+              return false;
+            return Boolean(item[cfgFonte.campoData]);
+          });
+
+          if (!registrosAtivos.length) {
+            showToast(
+              `⚠️ Nenhum lançamento ativo encontrado para ${cfgFonte.rotulo}.`,
+            );
+            return;
+          }
+
+          // Janela dos últimos 12 meses (início do mês 11 meses atrás até o fim do mês atual)
+          const hoje = new Date();
+          const corteInicio = new Date(
+            hoje.getFullYear(),
+            hoje.getMonth() - 11,
+            1,
+          );
+          const isoCorte = corteInicio.toISOString().slice(0, 10);
+
+          let rbt12 = 0;
+          const mesesComMovimento = new Set();
+
+          registrosAtivos.forEach((r) => {
+            const dt = String(r[cfgFonte.campoData] || "").slice(0, 10);
+            if (dt >= isoCorte) {
+              rbt12 += Number(r[cfgFonte.campoValor]) || 0;
+              mesesComMovimento.add(dt.slice(0, 7));
+            }
+          });
+
+          // Fallback: se não houver movimento na janela exata de 12 meses, usa os 12 lançamentos mais recentes daquele CNPJ
+          if (rbt12 === 0) {
+            const ordenados = [...registrosAtivos].sort((a, b) =>
+              String(b[cfgFonte.campoData]).localeCompare(
+                String(a[cfgFonte.campoData]),
+              ),
+            );
+            const ultimos = ordenados.slice(0, 12);
+            rbt12 = ultimos.reduce(
+              (acc, r) => acc + (Number(r[cfgFonte.campoValor]) || 0),
+              0,
+            );
+            ultimos.forEach((r) =>
+              mesesComMovimento.add(String(r[cfgFonte.campoData]).slice(0, 7)),
+            );
+          }
+
+          const divisorMeses = Math.max(mesesComMovimento.size, 1);
+          const mediaMes = Number((rbt12 / divisorMeses).toFixed(2));
+
+          const inpRbt = document.getElementById("sim_rbt12_27");
+          const inpMes = document.getElementById("sim_mes_27");
+          if (inpRbt) inpRbt.value = rbt12.toFixed(2);
+          if (inpMes) inpMes.value = mediaMes.toFixed(2);
+
+          calcularSimulacaoSimples27();
+          showToast(
+            `📥 ${cfgFonte.rotulo}: RBT12 ${formatBRL(rbt12)} • Média/mês ${formatBRL(mediaMes)}`,
+          );
         });
 
         safeAddListener("sim_anexo_27", "change", calcularSimulacaoSimples27);
