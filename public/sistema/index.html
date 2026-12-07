@@ -3254,6 +3254,51 @@
         );
       }
 
+      async function salvarArquivoComEscolha({
+        conteudo,
+        nomeSugerido,
+        mimeType,
+        descricaoTipo,
+        extensao,
+        startIn = "documents",
+      }) {
+        const blob = new Blob([conteudo], { type: mimeType });
+
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: nomeSugerido,
+              startIn,
+              types: [
+                {
+                  description: descricaoTipo,
+                  accept: { [mimeType.split(";")[0]]: [extensao] },
+                },
+              ],
+            });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            return { salvo: true, nome: handle.name || nomeSugerido };
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              return { salvo: false, cancelado: true };
+            }
+            console.warn("Fallback para download padrão:", err);
+          }
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = nomeSugerido;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        return { salvo: true, nome: nomeSugerido };
+      }
+
       // Função segura para adicionar eventos e evitar erros de "null" no addEventListener
       function safeAddListener(id, eventType, handler) {
         const element = document.getElementById(id);
@@ -5772,7 +5817,7 @@
           "baixaFilter",
         ].forEach((id) => safeAddListener(id, "change", renderActiveTable));
 
-        safeAddListener("btnExportarTransicaoCsv", "click", () => {
+        safeAddListener("btnExportarTransicaoCsv", "click", async () => {
           const period =
             document.getElementById("dashPeriodFilter")?.value || "2026";
           const abertas = (state.creditos || []).filter((c) => {
@@ -5827,27 +5872,24 @@
             );
           });
 
-          const bom = "\uFEFF";
-          const blob = new Blob([bom + linhas.join("\n")], {
-            type: "text/csv;charset=utf-8;",
-          });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
           const hoje = new Date().toISOString().slice(0, 10);
-          link.href = url;
-          link.download = `NFs_Em_Aberto_${period}_${hoje}.csv`;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
-          showToast(
-            `📥 Exportadas ${abertas.length} NF(s) em aberto (${period})!`,
-          );
+          const res = await salvarArquivoComEscolha({
+            conteudo: "\uFEFF" + linhas.join("\n"),
+            nomeSugerido: `NFs_Em_Aberto_${period}_${hoje}.csv`,
+            mimeType: "text/csv;charset=utf-8;",
+            descricaoTipo: "Planilha CSV (*.csv)",
+            extensao: ".csv",
+          });
+          if (res.salvo) {
+            showToast(
+              `📥 ${abertas.length} NF(s) em aberto salvas em "${res.nome}"!`,
+            );
+          }
         });
 
         safeAddListener("btnPrintTable", "click", () => window.print());
 
-        safeAddListener("btnExportCSV", "click", () => {
+        safeAddListener("btnExportCSV", "click", async () => {
           const tableHead = document.getElementById("tableHead");
           const tableBody = document.getElementById("tableBody");
           if (!tableHead || !tableBody) return;
@@ -5877,26 +5919,21 @@
             });
             csvContent += rowData.join(";") + "\n";
           });
-          const bom = "\uFEFF";
-          const blob = new Blob([bom + csvContent], {
-            type: "text/csv;charset=utf-8;",
-          });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.setAttribute("href", url);
           const dataAtual = new Date().toISOString().slice(0, 10);
           const nomeAba =
             document
               .getElementById("tableTitle")
               ?.innerText.replace(/[^a-zA-Z0-9]/g, "_") || "Relatorio";
-          link.setAttribute(
-            "download",
-            `Faturamento_${nomeAba}_${dataAtual}.csv`,
-          );
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast("✔ Relatório CSV gerado e descarregado com sucesso!");
+          const res = await salvarArquivoComEscolha({
+            conteudo: "\uFEFF" + csvContent,
+            nomeSugerido: `Faturamento_${nomeAba}_${dataAtual}.csv`,
+            mimeType: "text/csv;charset=utf-8;",
+            descricaoTipo: "Planilha CSV (*.csv)",
+            extensao: ".csv",
+          });
+          if (res.salvo) {
+            showToast(`✔ Relatório salvo em "${res.nome}"!`);
+          }
         });
 
         document.querySelectorAll(".btn-quick-period").forEach((btn) => {
@@ -6959,7 +6996,7 @@
         safeAddListener("sim_mes_27", "input", calcularSimulacaoSimples27);
         calcularSimulacaoSimples27();
 
-        safeAddListener("btnBackupJSON", "click", () => {
+        safeAddListener("btnBackupJSON", "click", async () => {
           const backup = {
             exportado_em: new Date().toISOString(),
             sistema: "Auto Socorro Laranjal",
@@ -6986,19 +7023,17 @@
             },
           };
 
-          const blob = new Blob([JSON.stringify(backup, null, 2)], {
-            type: "application/json;charset=utf-8",
-          });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
           const hoje = new Date().toISOString().slice(0, 10);
-          link.href = url;
-          link.download = `backup_asl_${hoje}.json`;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
-          showToast(`📦 Backup completo salvo (backup_asl_${hoje}.json)!`);
+          const res = await salvarArquivoComEscolha({
+            conteudo: JSON.stringify(backup, null, 2),
+            nomeSugerido: `backup_asl_${hoje}.json`,
+            mimeType: "application/json;charset=utf-8",
+            descricaoTipo: "Arquivo de Backup JSON (*.json)",
+            extensao: ".json",
+          });
+          if (res.salvo) {
+            showToast(`📦 Backup completo salvo em "${res.nome}"!`);
+          }
         });
 
         safeAddListener("btnSalvarParametros", "click", async () => {
