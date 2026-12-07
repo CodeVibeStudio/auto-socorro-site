@@ -708,6 +708,52 @@
             </table>
           </div>
         </div>
+
+        <!-- CARD DE AUDITORIA DE FECHAMENTO DE EXERCÍCIO & PENDÊNCIAS -->
+        <div
+          id="cardFechamentoExercicio"
+          class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4 mt-4"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3"
+          >
+            <div>
+              <span
+                class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700"
+              >
+                Rotina de Encerramento • Corte Caixa → Competência &amp;
+                Pendências
+              </span>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-0.5">
+                Auditoria de Fechamento de Exercício (<span
+                  id="fechamentoAnoLabel"
+                  >2026</span
+                >)
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Conferência de NFs em aberto, pedágios não recebidos, OSs sem
+                baixa/PIX, contas a pagar e margem dos MEIs.
+              </p>
+            </div>
+            <button
+              id="btnExportarTransicaoCsv"
+              type="button"
+              class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition flex items-center gap-1.5"
+            >
+              <span>📥</span> Exportar NFs em Aberto (CSV)
+            </button>
+          </div>
+
+          <div
+            id="fechamentoCardsGrid"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+          ></div>
+
+          <div
+            id="fechamentoResumoNotas"
+            class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 leading-relaxed"
+          ></div>
+        </div>
       </section>
 
       <!-- VIEW PARCEIROS (CALCULATOR + DIRETÓRIO) -->
@@ -3764,6 +3810,164 @@
             perMEI.textContent =
               period === "all" ? "Histórico Completo" : "Ano Base: " + period;
         }
+
+        renderFechamentoDashboard(period, isAtivo);
+      }
+
+      function renderFechamentoDashboard(period, isAtivo) {
+        const grid = document.getElementById("fechamentoCardsGrid");
+        const notasBox = document.getElementById("fechamentoResumoNotas");
+        const anoLbl = document.getElementById("fechamentoAnoLabel");
+        if (!grid || !notasBox) return;
+
+        const matchPeriod = (dt) => {
+          if (period === "all") return true;
+          return Boolean(dt) && String(dt).substring(0, 4) === period;
+        };
+
+        if (anoLbl) {
+          anoLbl.textContent = period === "all" ? "Acumulado Geral" : period;
+        }
+
+        // 1. Créditos e NFs em aberto (exclui canceladas)
+        const nfsPeriodo = (state.creditos || []).filter(
+          (c) => matchPeriod(c.data_credito) && isAtivo(c),
+        );
+        const nfsAberto = nfsPeriodo.filter((c) => {
+          const sit = String(c.situacao || c.status_pagamento || "A Receber")
+            .toLowerCase()
+            .trim();
+          return sit !== "pago" && sit !== "cancelada";
+        });
+        const totalNfsAberto = nfsAberto.reduce(
+          (acc, c) => acc + (Number(c.valor_bruto) || 0),
+          0,
+        );
+
+        const pedagiosPendentes = nfsPeriodo.filter((c) => {
+          const vPed = Number(c.valor_pedagio) || 0;
+          const rec = String(c.pedagio_recebido || "Não")
+            .toLowerCase()
+            .trim();
+          return vPed > 0 && rec !== "sim";
+        });
+        const totalPedagioPend = pedagiosPendentes.reduce(
+          (acc, c) => acc + (Number(c.valor_pedagio) || 0),
+          0,
+        );
+
+        // 2. OSs operacionais pendentes (Reboque, Colaboradores, Mateus)
+        const rebPend = (state.reboque || []).filter(
+          (r) =>
+            matchPeriod(r.data_servico) &&
+            isAtivo(r) &&
+            String(r.status_pagamento || "Pendente")
+              .toLowerCase()
+              .trim() !== "pago",
+        );
+        const colPend = (state.colaboradores || []).filter(
+          (r) =>
+            matchPeriod(r.data_servico) &&
+            isAtivo(r) &&
+            String(r.status_acerto || "Pendente")
+              .toLowerCase()
+              .trim() !== "pago",
+        );
+        const matPend = (state.mateus || []).filter(
+          (r) =>
+            matchPeriod(r.data_servico) &&
+            isAtivo(r) &&
+            String(r.status_pagamento || "Pendente")
+              .toLowerCase()
+              .trim() !== "pago",
+        );
+
+        const semPixCount = [
+          ...(state.colaboradores || []).filter(
+            (r) => matchPeriod(r.data_servico) && isAtivo(r),
+          ),
+          ...(state.mateus || []).filter(
+            (r) => matchPeriod(r.data_servico) && isAtivo(r),
+          ),
+        ].filter((r) => !String(r.data_pix || "").trim()).length;
+
+        const osPendCount = rebPend.length + colPend.length + matPend.length;
+        const osPendValor =
+          rebPend.reduce((a, r) => a + (Number(r.valor_servico) || 0), 0) +
+          colPend.reduce((a, r) => a + (Number(r.valor_recebido) || 0), 0) +
+          matPend.reduce((a, r) => a + (Number(r.valor_servico) || 0), 0);
+
+        // 3. Despesas a pagar
+        const despPend = (state.despesas || []).filter(
+          (d) =>
+            matchPeriod(d.data_despesa) &&
+            isAtivo(d) &&
+            String(d.forma_pagamento || "A Pagar")
+              .toLowerCase()
+              .trim() !== "pago",
+        );
+        const despPendValor = despPend.reduce(
+          (a, d) => a + (Number(d.valor) || 0),
+          0,
+        );
+
+        // 4. Saldo restante nos MEIs (ano selecionado ou 2026 quando acumulado)
+        const anoMeiRef = period === "all" ? "2026" : period;
+        const tetoMei = getLimiteMeiPorAno(anoMeiRef);
+
+        const somaMeiAno = (lista) =>
+          (lista || [])
+            .filter(
+              (r) =>
+                isAtivo(r) &&
+                r.data_servico &&
+                String(r.data_servico).substring(0, 4) === anoMeiRef,
+            )
+            .reduce((acc, r) => acc + (Number(r.valor) || 0), 0);
+
+        const saldoFabio = tetoMei - somaMeiAno(state.mei_fabio);
+        const saldoSilvia = tetoMei - somaMeiAno(state.mei_silvia);
+
+        grid.innerHTML = `
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                  <span class="text-[10px] font-bold uppercase text-amber-900 block">NFs em Aberto (A Receber)</span>
+                  <p class="text-lg font-extrabold text-amber-950 mt-1">${formatBRL(totalNfsAberto)}</p>
+                  <span class="text-[10px] text-amber-800 font-semibold block mt-0.5">
+                    ${nfsAberto.length} nota(s) • Pedágios pend.: ${formatBRL(totalPedagioPend)} (${pedagiosPendentes.length})
+                  </span>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                  <span class="text-[10px] font-bold uppercase text-blue-900 block">OSs Operacionais Pendentes</span>
+                  <p class="text-lg font-extrabold text-blue-950 mt-1">${formatBRL(osPendValor)}</p>
+                  <span class="text-[10px] text-blue-800 font-semibold block mt-0.5">
+                    ${osPendCount} OS(s) sem baixa • ${semPixCount} sem Dt. Pix
+                  </span>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                  <span class="text-[10px] font-bold uppercase text-rose-900 block">Despesas a Pagar</span>
+                  <p class="text-lg font-extrabold text-rose-950 mt-1">${formatBRL(despPendValor)}</p>
+                  <span class="text-[10px] text-rose-800 font-semibold block mt-0.5">
+                    ${despPend.length} conta(s) em aberto no período
+                  </span>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-[10px] font-bold uppercase text-slate-700 block">Saldo Restante MEI (${anoMeiRef})</span>
+                  <p class="text-xs font-extrabold text-slate-900 mt-1.5">
+                    Fábio: <span class="${saldoFabio < 0 ? "text-rose-700" : "text-emerald-700"}">${formatBRL(saldoFabio)}</span>
+                  </p>
+                  <p class="text-xs font-extrabold text-slate-900 mt-0.5">
+                    Silvia: <span class="${saldoSilvia < 0 ? "text-rose-700" : "text-emerald-700"}">${formatBRL(saldoSilvia)}</span>
+                  </p>
+                </div>
+              `;
+
+        notasBox.innerHTML =
+          `<strong>Guia de Encerramento (${anoLbl ? anoLbl.textContent : period}):</strong> ` +
+          `As <strong>${nfsAberto.length} NF(s) em aberto</strong> (${formatBRL(totalNfsAberto)}) são o principal ponto de atenção para a transição entre regime de caixa e competência/faturamento (Resolução CGSN nº 196/2026). ` +
+          `Use o botão <strong>Exportar NFs em Aberto (CSV)</strong> ao lado para gerar a relação detalhada ao contador e clique em <strong>Backup Completo (JSON)</strong> na aba Parâmetros e Custos antes de fechar o mês.`;
       }
 
       // TROCAR ABAS
@@ -5567,6 +5771,79 @@
           "seguradoraFilter",
           "baixaFilter",
         ].forEach((id) => safeAddListener(id, "change", renderActiveTable));
+
+        safeAddListener("btnExportarTransicaoCsv", "click", () => {
+          const period =
+            document.getElementById("dashPeriodFilter")?.value || "2026";
+          const abertas = (state.creditos || []).filter((c) => {
+            const dtOk =
+              period === "all" ||
+              (c.data_credito &&
+                String(c.data_credito).substring(0, 4) === period);
+            if (!dtOk) return false;
+            const sit = String(c.situacao || c.status_pagamento || "A Receber")
+              .toLowerCase()
+              .trim();
+            const obs = String(c.observacoes || "").toLowerCase();
+            if (sit === "cancelada" || obs.includes("situação: cancelada"))
+              return false;
+            return sit !== "pago";
+          });
+
+          if (!abertas.length) {
+            showToast(
+              "⚠️ Nenhuma NF em aberto encontrada para o período selecionado.",
+            );
+            return;
+          }
+
+          const linhas = [
+            [
+              "Data Emissao",
+              "Seguradora",
+              "Numero NF",
+              "Valor Bruto",
+              "Valor Liquido",
+              "Pedagio",
+              "Pedagio Recebido",
+              "Situacao",
+              "Previsao Pgto",
+            ].join(";"),
+          ];
+
+          abertas.forEach((c) => {
+            linhas.push(
+              [
+                c.data_credito || "",
+                `"${String(c.seguradora || "").replace(/"/g, '""')}"`,
+                `"${String(c.numero_nf || "").replace(/"/g, '""')}"`,
+                (Number(c.valor_bruto) || 0).toFixed(2).replace(".", ","),
+                (Number(c.valor_liquido) || 0).toFixed(2).replace(".", ","),
+                (Number(c.valor_pedagio) || 0).toFixed(2).replace(".", ","),
+                c.pedagio_recebido || "Não",
+                c.situacao || c.status_pagamento || "A Receber",
+                c.previsao_pagamento || "",
+              ].join(";"),
+            );
+          });
+
+          const bom = "\uFEFF";
+          const blob = new Blob([bom + linhas.join("\n")], {
+            type: "text/csv;charset=utf-8;",
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          const hoje = new Date().toISOString().slice(0, 10);
+          link.href = url;
+          link.download = `NFs_Em_Aberto_${period}_${hoje}.csv`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast(
+            `📥 Exportadas ${abertas.length} NF(s) em aberto (${period})!`,
+          );
+        });
 
         safeAddListener("btnPrintTable", "click", () => window.print());
 
