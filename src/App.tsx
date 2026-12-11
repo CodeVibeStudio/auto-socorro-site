@@ -38,66 +38,89 @@ function BudgetCalculator({
   const [nome, setNome] = useState("");
   const [whatsappCliente, setWhatsappCliente] = useState("");
   const [veiculo, setVeiculo] = useState("");
-  const [categoria, setCategoria] = useState<"leve" | "utilitario" | "pesado">(
-    "leve",
-  );
+  const [categoria, setCategoria] = useState<
+    "leve" | "moto" | "utilitario" | "pesado"
+  >("leve");
   const [kmTotal, setKmTotal] = useState<number>(40);
   const [enviado, setEnviado] = useState(false);
 
-  // Estados dinâmicos puxados do Supabase
-  const [taxaVendaKm, setTaxaVendaKm] = useState<number>(3.2);
-
-  useEffect(() => {
-    async function fetchFinanceConfig() {
-      if (!supabaseClient) return;
-      try {
-        const { data } = await supabaseClient
-          .from("configuracoes_financeiras")
-          .select("*")
-          .limit(1);
-        if (data && data.length > 0) {
-          const cfg = data[0];
-
-          // Calcula o preço ideal de venda do KM baseado nos custos, margem alvo e impostos reais
-          if (cfg.custo_km && cfg.margem_lucro) {
-            const impostos =
-              (cfg.imposto_das || 7.47) + (cfg.taxa_escritorio || 5.0);
-            // Custo multiplicado por ~2 para cobrir ida e volta
-            const custoBaseVenda = cfg.custo_km * 2;
-            // Fórmula de Markup: Preço = Custo * (1 + Margem) / (1 - Impostos)
-            const precoSugerido =
-              (custoBaseVenda * (1 + cfg.margem_lucro / 100)) /
-              (1 - impostos / 100);
-            setTaxaVendaKm(Number(precoSugerido.toFixed(2)));
-          }
-        }
-      } catch (err) {
-        console.error("Erro ao buscar configurações financeiras:", err);
-      }
-    }
-    fetchFinanceConfig();
-  }, [supabaseClient]);
-
-  const tabela = {
+  // Estados dinâmicos puxados direto da tabela 'pricing_rules' do Supabase
+  const [tabela, setTabela] = useState({
     leve: {
       saida: 200,
-      kmExcedente: taxaVendaKm,
-      label: "Leve / Passeio / Moto",
+      franquiaKm: 40,
+      kmExcedente: 4.0,
+      label: "Leve / Passeio",
+    },
+    moto: {
+      saida: 300,
+      franquiaKm: 40,
+      kmExcedente: 4.0,
+      label: "Moto",
     },
     utilitario: {
       saida: 300,
-      kmExcedente: taxaVendaKm * 1.15, // Escala proporcional de +15% para utilitários
+      franquiaKm: 40,
+      kmExcedente: 4.5,
       label: "Utilitário / SUV / Van",
     },
     pesado: {
       saida: 500,
-      kmExcedente: taxaVendaKm * 1.8, // Escala proporcional de +80% para pesados
+      franquiaKm: 40,
+      kmExcedente: 5.5,
       label: "Pesado / Caminhão",
     },
-  };
+  });
+
+  useEffect(() => {
+    async function fetchPricingRules() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from("pricing_rules")
+          .select("category, base_price, included_km, price_per_extra_km")
+          .eq("active", true);
+
+        if (error) {
+          console.error("Erro ao buscar pricing_rules:", error);
+          return;
+        }
+
+        if (data && data.length > 0) {
+          setTabela((prev) => {
+            const atualizado = { ...prev };
+            data.forEach((row: any) => {
+              const key = String(row.category || "").toLowerCase();
+              if (
+                key === "leve" ||
+                key === "moto" ||
+                key === "utilitario" ||
+                key === "pesado"
+              ) {
+                atualizado[key] = {
+                  ...atualizado[key],
+                  saida: Number(row.base_price ?? atualizado[key].saida),
+                  franquiaKm: Number(
+                    row.included_km ?? atualizado[key].franquiaKm,
+                  ),
+                  kmExcedente: Number(
+                    row.price_per_extra_km ?? atualizado[key].kmExcedente,
+                  ),
+                };
+              }
+            });
+            return atualizado;
+          });
+        }
+      } catch (err) {
+        console.error("Erro ao buscar pricing_rules:", err);
+      }
+    }
+    fetchPricingRules();
+  }, [supabaseClient]);
 
   const selecionado = tabela[categoria];
-  const kmExc = Math.max(0, kmTotal - 40);
+  const kmExc = Math.max(0, kmTotal - selecionado.franquiaKm);
   const estimativa = selecionado.saida + kmExc * selecionado.kmExcedente;
 
   const handleEnviarWhatsApp = async (e: React.FormEvent) => {
@@ -196,11 +219,14 @@ function BudgetCalculator({
             <select
               value={categoria}
               onChange={(e) =>
-                setCategoria(e.target.value as "leve" | "utilitario" | "pesado")
+                setCategoria(
+                  e.target.value as "leve" | "moto" | "utilitario" | "pesado",
+                )
               }
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-orange-500"
             >
-              <option value="leve">Leve / Passeio / Moto</option>
+              <option value="leve">Leve / Passeio</option>
+              <option value="moto">Moto</option>
               <option value="utilitario">Utilitário / SUV / Van</option>
               <option value="pesado">Pesado / Caminhão</option>
             </select>
