@@ -45,7 +45,6 @@ function BudgetCalculator({
   const [enviado, setEnviado] = useState(false);
 
   // Estados dinâmicos puxados do Supabase
-  const [pisoMinimo, setPisoMinimo] = useState<number>(280);
   const [taxaVendaKm, setTaxaVendaKm] = useState<number>(3.2);
 
   useEffect(() => {
@@ -58,7 +57,6 @@ function BudgetCalculator({
           .limit(1);
         if (data && data.length > 0) {
           const cfg = data[0];
-          if (cfg.piso_minimo) setPisoMinimo(cfg.piso_minimo);
 
           // Calcula o preço ideal de venda do KM baseado nos custos, margem alvo e impostos reais
           if (cfg.custo_km && cfg.margem_lucro) {
@@ -82,12 +80,12 @@ function BudgetCalculator({
 
   const tabela = {
     leve: {
-      saida: 160,
+      saida: 200,
       kmExcedente: taxaVendaKm,
       label: "Leve / Passeio / Moto",
     },
     utilitario: {
-      saida: 250,
+      saida: 300,
       kmExcedente: taxaVendaKm * 1.15, // Escala proporcional de +15% para utilitários
       label: "Utilitário / SUV / Van",
     },
@@ -100,10 +98,7 @@ function BudgetCalculator({
 
   const selecionado = tabela[categoria];
   const kmExc = Math.max(0, kmTotal - 40);
-  const estimativa = Math.max(
-    pisoMinimo,
-    selecionado.saida + kmExc * selecionado.kmExcedente,
-  );
+  const estimativa = selecionado.saida + kmExc * selecionado.kmExcedente;
 
   const handleEnviarWhatsApp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -252,8 +247,10 @@ function BudgetCalculator({
         <div className="bg-slate-900 text-white rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <span className="text-xs text-slate-400 block">
-              Valor Estimado do Serviço (Piso Mínimo R${" "}
-              {pisoMinimo.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+              Valor Estimado do Serviço (Saída Mínima R${" "}
+              {selecionado.saida.toLocaleString("pt-BR", {
+                minimumFractionDigits: 2,
+              })}
               )
             </span>
             <span className="text-2xl font-extrabold text-amber-400">
