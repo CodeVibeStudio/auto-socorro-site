@@ -4286,7 +4286,8 @@
         const impAdicional = parseBRNumber(
           document.getElementById("calcImpostoAdicional")?.value,
         );
-        const inputMargem = document.getElementById("calcMargem")?.value;
+        const margemEl = document.getElementById("calcMargem");
+        const inputMargem = margemEl ? String(margemEl.value).trim() : "";
         const lucroMinimoFixo = parseBRNumber(
           document.getElementById("calcLucroFixo")?.value || 150,
         );
@@ -4296,10 +4297,7 @@
         const p = state.parametros || {};
         const dasAtualPct = Number(p.imposto_das) || 7.4729;
 
-        let margemPct =
-          inputMargem !== "" && inputMargem !== undefined
-            ? Number(inputMargem)
-            : 30.0;
+        let margemPct = inputMargem !== "" ? parseBRNumber(inputMargem) : 30.0;
 
         const aliqImpostos = (dasAtualPct + impAdicional) / 100;
         const aliqMargem = margemPct / 100;
@@ -5772,23 +5770,17 @@
           }
         });
 
-        safeAddListener(
+        [
           "calcBaseColab",
-          "input",
-          atualizarCalculadoraParceiros,
-        );
-        safeAddListener(
           "calcImpostoAdicional",
-          "input",
-          atualizarCalculadoraParceiros,
-        );
-        safeAddListener("calcMargem", "input", atualizarCalculadoraParceiros);
-        safeAddListener(
+          "calcMargem",
           "calcLucroFixo",
-          "input",
-          atualizarCalculadoraParceiros,
-        );
+        ].forEach((id) => {
+          safeAddListener(id, "input", atualizarCalculadoraParceiros);
+          safeAddListener(id, "blur", atualizarCalculadoraParceiros);
+        });
         safeAddListener("calcMetodo", "change", atualizarCalculadoraParceiros);
+        atualizarCalculadoraParceiros();
 
         safeAddListener("calcCenario", "change", (e) => {
           const margemInput = document.getElementById("calcMargem");
